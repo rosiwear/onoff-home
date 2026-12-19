@@ -580,6 +580,15 @@
     const STORAGE_KEY = 'onoff_home_state_v2';
     const ROOM_KEY = 'onoff_home_room_code';
     const FB_CONFIG_KEY = 'onoff_home_firebase_config';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBSK410MLxNDV5Ams_oRqcwbyxrSkOXb1Y",
+      authDomain: "onoffhome-f0cbb.firebaseapp.com",
+      projectId: "onoffhome-f0cbb",
+      storageBucket: "onoffhome-f0cbb.firebasestorage.app",
+      messagingSenderId: "587930210796",
+      appId: "1:587930210796:web:1c194b7d223650412b30c9",
+      measurementId: "G-966EN3EJ7V"
+    };
     const EDU_QUICK_ITEMS = ['학원비', '교재비', '특강비', '시험·모의고사비', '학습지·인강', '준비물·문구'];
 
     const MOOD_CATEGORIES = {
@@ -1583,7 +1592,8 @@
     // ==================== Firebase 클라우드 동기화 (선택) ====================
     function openSyncModal() {
       document.getElementById('roomCodeInput').value = coupleRoomCode;
-      document.getElementById('firebaseConfigInput').value = localStorage.getItem(FB_CONFIG_KEY) || '';
+      document.getElementById('firebaseConfigInput').value =
+        localStorage.getItem(FB_CONFIG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
       const modal = document.getElementById('syncModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1631,12 +1641,12 @@
     function resolveFirebaseConfig() {
       const saved = localStorage.getItem(FB_CONFIG_KEY);
       if (saved) {
-        try { return JSON.parse(saved); } catch (e) { return null; }
+        try { return JSON.parse(saved); } catch (e) { return DEFAULT_FIREBASE_CONFIG; }
       }
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try { return JSON.parse(__firebase_config); } catch (e) { return null; }
+        try { return JSON.parse(__firebase_config); } catch (e) { return DEFAULT_FIREBASE_CONFIG; }
       }
-      return null;
+      return DEFAULT_FIREBASE_CONFIG;
     }
 
     function updateSyncUI(status, text) {
@@ -1691,7 +1701,8 @@
         }
       }, (err) => {
         console.warn('Snapshot error:', err);
-        updateSyncUI('error', '동기화 오류 (로컬 모드)');
+        const code = err && err.code ? ` (${err.code})` : '';
+        updateSyncUI('error', `동기화 오류${code} · 로컬 모드`);
       });
     }
 
@@ -1704,7 +1715,9 @@
       updateSyncUI('connecting', '실시간 동기화 연결 중...');
       try {
         firebaseSdk = await loadFirebaseSdk();
-        const app = firebaseSdk.initializeApp(config);
+        const app = (firebaseSdk.getApps && firebaseSdk.getApps().length)
+          ? firebaseSdk.getApp()
+          : firebaseSdk.initializeApp(config);
         db = firebaseSdk.getFirestore(app);
         auth = firebaseSdk.getAuth(app);
 
@@ -1719,7 +1732,8 @@
         subscribeToRoom(coupleRoomCode);
       } catch (err) {
         console.warn('Cloud sync init failed:', err);
-        updateSyncUI('error', '연결 실패 (로컬 모드)');
+        const code = err && err.code ? ` (${err.code})` : '';
+        updateSyncUI('error', `연결 실패${code} · 로컬 모드`);
       }
     }
 
