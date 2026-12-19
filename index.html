@@ -28,60 +28,28 @@
       font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    .tab-panel {
-      display: none;
-    }
-    .tab-panel.active {
-      display: block;
-    }
-    .off-duty-mode {
-      background-color: #0b1120 !important;
-      color: #e2e8f0 !important;
-    }
-    .off-duty-mode .card-surface {
-      background-color: #162033 !important;
-      border-color: #24324a !important;
-      color: #f1f5f9 !important;
-    }
-    .off-duty-mode .muted-text {
-      color: #94a3b8 !important;
-    }
-    .off-duty-mode .bottom-nav {
-      background-color: #0f172a !important;
-      border-color: #1e293b !important;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .off-duty-mode { background-color: #0b1120 !important; color: #e2e8f0 !important; }
+    .off-duty-mode .card-surface { background-color: #162033 !important; border-color: #24324a !important; color: #f1f5f9 !important; }
+    .off-duty-mode .muted-text { color: #94a3b8 !important; }
+    .off-duty-mode .bottom-nav { background-color: #0f172a !important; border-color: #1e293b !important; }
     .off-duty-mode .bg-white,
     .off-duty-mode .bg-slate-50,
     .off-duty-mode .bg-amber-50,
     .off-duty-mode .bg-amber-50\/70,
-    .off-duty-mode .bg-rose-50\/70 {
-      background-color: #1e293b !important;
-      border-color: #334155 !important;
-    }
+    .off-duty-mode .bg-rose-50\/70 { background-color: #1e293b !important; border-color: #334155 !important; }
     .off-duty-mode .text-slate-900,
     .off-duty-mode .text-slate-800,
     .off-duty-mode .text-slate-700,
-    .off-duty-mode .text-slate-600 {
-      color: #e2e8f0 !important;
-    }
+    .off-duty-mode .text-slate-600 { color: #e2e8f0 !important; }
     .off-duty-mode .text-slate-500,
-    .off-duty-mode .text-slate-400 {
-      color: #94a3b8 !important;
-    }
+    .off-duty-mode .text-slate-400 { color: #94a3b8 !important; }
     .off-duty-mode select,
     .off-duty-mode input,
-    .off-duty-mode textarea {
-      background-color: #0f172a !important;
-      color: #f8fafc !important;
-      border-color: #334155 !important;
-    }
+    .off-duty-mode textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-dvh flex flex-col">
@@ -112,6 +80,10 @@
             ☁️ 연결
           </button>
         </div>
+      </div>
+      <!-- 현재 연결된 가족 배지 바 -->
+      <div id="connectedMembersBar" class="flex items-center gap-1.5 flex-wrap pt-2">
+        <span class="text-[11px] text-slate-400">아직 등록된 가족이 없어요</span>
       </div>
     </header>
 
@@ -205,7 +177,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: 가족 메시지 (우리 집 온기 & 원터치 위로) ==================== -->
+      <!-- ==================== TAB 2: 가족 메시지 ==================== -->
       <section id="tab-message" class="tab-panel space-y-4">
 
         <!-- 우리 집 온기 (100일 다정 챌린지) -->
@@ -308,7 +280,7 @@
           </div>
         </div>
 
-        <!-- 최근 대화 & 고마워 포인트 적립 -->
+        <!-- 최근 대화 -->
         <div class="card-surface bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold text-slate-700">최근 대화</h3>
@@ -318,7 +290,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: 영수증 (가사 & 생활비/교육비) ==================== -->
+      <!-- ==================== TAB 3: 영수증 ==================== -->
       <section id="tab-receipt" class="tab-panel space-y-4">
 
         <!-- 월 총 부담액 & 일 평균 요약 카드 -->
@@ -369,10 +341,10 @@
           </div>
         </div>
 
-        <!-- 지출 목록 (고정비 / 자녀별 아코디언 + Add 버튼) -->
+        <!-- 지출 목록 -->
         <div id="economicList" class="space-y-3"></div>
 
-        <!-- 가사 기록 (담당자 선택 + 원터치) -->
+        <!-- 가사 기록 -->
         <div class="card-surface bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold">🧹 오늘의 가사 기록</h3>
@@ -399,7 +371,6 @@
 
       <!-- ==================== TAB 4: 퀘스트 ==================== -->
       <section id="tab-quest" class="tab-panel space-y-4">
-        <!-- 주간 진행률 & 포인트 요약 카드 -->
         <div class="rounded-3xl p-4 bg-gradient-to-br from-indigo-600 to-slate-900 text-white shadow-md space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -419,7 +390,6 @@
         <div class="card-surface bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex gap-1.5" id="questFilterBar"></div>
 
-          <!-- 빠른 퀘스트 추가 (콤보박스) -->
           <div class="flex gap-2">
             <select id="quickQuestSelect"
               class="flex-1 px-3 py-2 rounded-2xl text-xs font-semibold bg-indigo-50/70 text-slate-800 border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -490,11 +460,7 @@
         </div>
         <button type="button" onclick="closeExpenseModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
-
-      <!-- 교육비 항목 빠른 선택 칩 (자녀 그룹일 때만 표시) -->
       <div id="eduQuickChips" class="hidden flex-wrap gap-1.5"></div>
-
-      <!-- 입력 폼 -->
       <div class="space-y-2.5">
         <div class="grid grid-cols-2 gap-2">
           <input id="expenseDateInput" type="date"
@@ -504,23 +470,18 @@
             <input id="expenseOcrInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleExpenseOcrFile(event)" />
           </label>
         </div>
-
         <p id="ocrStatusText" class="hidden text-[11px] font-bold text-indigo-600"></p>
-
         <div class="flex gap-2">
           <input id="expenseMemoInput" type="text" placeholder="내역 (예: 이마트 장보기, 학원비)"
             class="flex-1 px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900" />
           <input id="expenseAmountInput" type="number" inputmode="numeric" placeholder="금액(원)"
             class="w-28 px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900" />
         </div>
-
         <button type="button" onclick="addExpenseEntry()"
           class="w-full py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-white hover:bg-slate-800 transition">
           + 내역 추가하기
         </button>
       </div>
-
-      <!-- 등록된 내역 리스트 -->
       <div class="border-t border-slate-100 pt-2.5 flex-1 overflow-y-auto space-y-1.5 min-h-[100px]">
         <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 pb-1">
           <span>등록된 내역</span>
@@ -580,7 +541,7 @@
   <div id="syncModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center z-[100] p-4">
     <div class="bg-white text-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">☁️ 부부 실시간 동기화</h3>
+        <h3 class="text-base font-extrabold text-slate-900">☁️ 가족 실시간 동기화</h3>
         <button type="button" onclick="closeSyncModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
 
@@ -592,7 +553,7 @@
           <button type="button" onclick="saveRoomCode()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0">적용</button>
         </div>
         <div class="flex items-center justify-between pt-0.5">
-          <span class="text-[10px] text-slate-400">같은 코드를 쓰면 부부 간 실시간 동기화됩니다.</span>
+          <span class="text-[10px] text-slate-400">같은 코드를 쓰면 가족 간 실시간 동기화됩니다.</span>
           <button type="button" onclick="copyInviteLink()" class="text-[10px] font-extrabold text-indigo-600 hover:text-indigo-700">초대 링크 복사</button>
         </div>
       </div>
@@ -608,16 +569,54 @@
         <button type="button" onclick="saveAndConnectFirebaseConfig()" class="flex-1 py-2.5 rounded-2xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700">저장 & 연결</button>
         <button type="button" onclick="clearFirebaseConfig()" class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">초기화</button>
       </div>
+
+      <!-- 연결된 가족 목록 & 내 이름 변경 -->
+      <div class="pt-2 border-t border-slate-100 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-600">현재 연결된 가족</span>
+          <button type="button" onclick="closeSyncModal(); openWelcomeMemberModal(true);" class="text-[11px] font-extrabold text-indigo-600 hover:text-indigo-700">내 이름·역할 변경</button>
+        </div>
+        <div id="modalConnectedMembersList" class="flex flex-wrap gap-1.5 min-h-[28px] p-2 rounded-2xl bg-slate-50 border border-slate-200">
+          <span class="text-[11px] text-slate-400">아직 등록된 가족이 없어요</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 첫 접속 가족 이름/역할 등록 ==================== -->
+  <div id="welcomeMemberModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-[120] p-4">
+    <div class="bg-white text-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">우리 집에 누구로 들어오셨나요?</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5">자녀 화면에서는 남편→아빠, 아내→엄마로 자동 표시됩니다.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="welcomeRoleParentBtn" type="button" onclick="selectWelcomeRole('parent')" class="py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white transition">👨‍👩‍👧 부모</button>
+        <button id="welcomeRoleChildBtn" type="button" onclick="selectWelcomeRole('child')" class="py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 transition">🧒 자녀</button>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" onclick="applyQuickMember('parent', '남편')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">남편</button>
+        <button type="button" onclick="applyQuickMember('parent', '아내')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">아내</button>
+        <button type="button" onclick="applyQuickMember('parent', '아빠')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">아빠</button>
+        <button type="button" onclick="applyQuickMember('parent', '엄마')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">엄마</button>
+      </div>
+      <input id="welcomeMemberInput" type="text" maxlength="16" placeholder="예: 남편, 아내, 아빠, 엄마"
+        onkeydown="if(event.key==='Enter') confirmWelcomeMember()"
+        class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button type="button" onclick="confirmWelcomeMember()" class="w-full py-2.5 rounded-2xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700">입장하기</button>
     </div>
   </div>
 
   <!-- 토스트 메시지 -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-all duration-200 z-50 whitespace-nowrap"></div>
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-all duration-200 z-[150] whitespace-nowrap"></div>
 
   <script>
     const STORAGE_KEY = 'onoff_home_state_v2';
     const ROOM_KEY = 'onoff_home_room_code';
     const FB_CONFIG_KEY = 'onoff_home_firebase_config';
+    const MEMBER_KEY = 'onoff_home_member_name';
+    const MEMBER_ROLE_KEY = 'onoff_home_member_role';
+
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBSK410MlxNDV5Ams_oRqcwbyxrSkOXb1Y",
       authDomain: "onoffhome-f0cbb.firebaseapp.com",
@@ -709,9 +708,7 @@
       ]
     };
 
-    function clone(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
     function loadState() {
       try {
@@ -734,7 +731,6 @@
 
     let state = loadState();
 
-    // URL 쿼리(?room=HOME-XXXX-XXXX)로 전달된 가족 공유 코드가 있으면 우선 적용
     function resolveInitialRoomCode() {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -743,9 +739,7 @@
           localStorage.setItem(ROOM_KEY, queryRoom);
           return queryRoom;
         }
-      } catch (e) {
-        console.warn('URL room parse skipped', e);
-      }
+      } catch (e) {}
       const saved = (localStorage.getItem(ROOM_KEY) || '').trim().toUpperCase();
       if (saved) return saved;
       const generated = createDefaultRoomCode();
@@ -754,7 +748,6 @@
     }
 
     let coupleRoomCode = resolveInitialRoomCode();
-
     let activeExpenseItemId = null;
     let editingExpenseEntryId = null;
     let timerSeconds = 600;
@@ -769,15 +762,160 @@
     let unsubscribeRoom = null;
     let isApplyingRemote = false;
 
-    function saveState() {
+    // 가족 구성원 등록 & 접속 상태
+    function inferMemberRole(name) {
+      const n = (name || '').trim();
+      if (n === '남편' || n === '아내' || n === '아빠' || n === '엄마') return 'parent';
+      return 'child';
+    }
+
+    let currentMemberName = new URLSearchParams(window.location.search).get('member') || localStorage.getItem(MEMBER_KEY) || '남편';
+    let currentMemberRole = localStorage.getItem(MEMBER_ROLE_KEY) || inferMemberRole(currentMemberName);
+    let welcomeSelectedRole = currentMemberRole;
+    let roomMembers = {};
+    const knownMemberUids = new Set();
+
+    function formatMemberDisplayName(memberInfo) {
+      const rawName = (memberInfo && memberInfo.name ? memberInfo.name : '').trim();
+      if (!rawName) return '가족';
+      const role = (memberInfo && memberInfo.role) || inferMemberRole(rawName);
+      if (currentMemberRole === 'child' && role === 'parent') {
+        if (rawName === '남편' || rawName === '아빠') return '아빠';
+        if (rawName === '아내' || rawName === '엄마') return '엄마';
+      }
+      return rawName;
+    }
+
+    function escapeHtmlMember(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderConnectedMembersUI() {
+      const bar = document.getElementById('connectedMembersBar');
+      const listEl = document.getElementById('modalConnectedMembersList');
+      const merged = { ...roomMembers };
+      const myUid = currentUser ? currentUser.uid : 'local-me';
+      if (!merged[myUid]) {
+        merged[myUid] = { name: currentMemberName || '가족', role: currentMemberRole || 'parent', updatedAt: Date.now() };
+      }
+      const deduped = new Map();
+      Object.entries(merged)
+        .filter(([, info]) => info && info.name)
+        .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0))
+        .forEach(([uid, info]) => {
+          const isMe = uid === myUid;
+          const displayLabel = formatMemberDisplayName(info);
+          const key = `${displayLabel}__${info.role || 'parent'}`;
+          if (!deduped.has(key) || isMe) {
+            deduped.set(key, [uid, info]);
+          }
+        });
+      const entries = Array.from(deduped.values());
+      const now = Date.now();
+      const renderChips = (target, compact) => {
+        if (!target) return;
+        if (!entries.length) {
+          target.innerHTML = `<span class="text-[11px] text-slate-400">아직 등록된 가족이 없어요</span>`;
+          return;
+        }
+        target.innerHTML = entries.map(([uid, info]) => {
+          const isMe = uid === myUid;
+          const isOnline = (now - (info.updatedAt || 0)) < 2 * 60 * 1000;
+          const label = formatMemberDisplayName(info);
+          const roleTag = info.role === 'child' ? '자녀' : '부모';
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${isMe ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+            <span class="w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
+            <span>${escapeHtmlMember(label)}</span>${compact ? '' : `<span class="opacity-70">${roleTag}</span>`}${isMe ? '<span class="opacity-70">(나)</span>' : ''}
+          </span>`;
+        }).join('');
+      };
+      renderChips(bar, true);
+      renderChips(listEl, false);
+    }
+
+    function selectWelcomeRole(role) {
+      welcomeSelectedRole = role === 'child' ? 'child' : 'parent';
+      const pBtn = document.getElementById('welcomeRoleParentBtn');
+      const cBtn = document.getElementById('welcomeRoleChildBtn');
+      const input = document.getElementById('welcomeMemberInput');
+      if (pBtn && cBtn) {
+        pBtn.className = `py-2 rounded-xl text-xs font-extrabold ${welcomeSelectedRole === 'parent' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'} transition`;
+        cBtn.className = `py-2 rounded-xl text-xs font-extrabold ${welcomeSelectedRole === 'child' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'} transition`;
+      }
+      if (input) input.placeholder = welcomeSelectedRole === 'child' ? '자녀 이름 입력 (예: 이로운)' : '예: 남편, 아내, 아빠, 엄마';
+    }
+
+    function applyQuickMember(role, name) {
+      selectWelcomeRole(role);
+      const input = document.getElementById('welcomeMemberInput');
+      if (input) input.value = name;
+    }
+
+    function openWelcomeMemberModal(force = false) {
+      const hasQueryMember = new URLSearchParams(window.location.search).get('member');
+      const confirmed = localStorage.getItem(`${MEMBER_KEY}_confirmed`) === '1';
+      if (!force && (hasQueryMember || confirmed)) return;
+      const modal = document.getElementById('welcomeMemberModal');
+      const input = document.getElementById('welcomeMemberInput');
+      if (!modal || !input) return;
+      selectWelcomeRole(currentMemberRole || 'parent');
+      input.value = force ? (currentMemberName || '') : '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function confirmWelcomeMember() {
+      const input = document.getElementById('welcomeMemberInput');
+      const name = (input ? input.value : '').trim().slice(0, 16) || '가족';
+      currentMemberName = name;
+      currentMemberRole = welcomeSelectedRole;
+      localStorage.setItem(MEMBER_KEY, currentMemberName);
+      localStorage.setItem(MEMBER_ROLE_KEY, currentMemberRole);
+      localStorage.setItem(`${MEMBER_KEY}_confirmed`, '1');
+      const modal = document.getElementById('welcomeMemberModal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      renderConnectedMembersUI();
+      upsertMemberPresence();
+      showToast(`'${currentMemberName}'님으로 연결되었어요`);
+    }
+
+    async function upsertMemberPresence() {
+      if (!db || !currentUser || !firebaseSdk) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('localStorage save failed', e);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const roomRef = firebaseSdk.doc(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode);
+        await firebaseSdk.setDoc(roomRef, {
+          members: {
+            [currentUser.uid]: {
+              name: currentMemberName || '가족',
+              role: currentMemberRole || inferMemberRole(currentMemberName),
+              updatedAt: Date.now()
+            }
+          }
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    function notifyNewlyJoinedMembers(membersObj) {
+      const entries = Object.entries(membersObj || {}).filter(([, info]) => info && info.name);
+      if (!knownMemberUids.size) {
+        entries.forEach(([uid]) => knownMemberUids.add(uid));
+        return;
       }
-      if (!isApplyingRemote) {
-        pushStateToCloud();
-      }
+      entries.forEach(([uid, info]) => {
+        if (!knownMemberUids.has(uid)) {
+          knownMemberUids.add(uid);
+          if (!currentUser || uid !== currentUser.uid) {
+            showToast(`${formatMemberDisplayName(info)}님이 우리 집에 연결되었어요`);
+          }
+        }
+      });
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (!isApplyingRemote) pushStateToCloud();
     }
 
     function showToast(msg) {
@@ -798,7 +936,6 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       const target = document.getElementById(`tab-${tabName}`);
       if (target) target.classList.add('active');
-
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.dataset.tab === tabName) {
           btn.classList.remove('text-slate-400', 'font-semibold');
@@ -808,7 +945,6 @@
           btn.classList.add('text-slate-400', 'font-semibold');
         }
       });
-
       if (tabName === 'receipt') renderReceipt();
       if (tabName === 'message') renderWarmthAndComfort();
       if (tabName === 'quest') renderQuests();
@@ -819,13 +955,8 @@
       const root = document.getElementById('appRoot');
       const btn = document.getElementById('offDutyBtn');
       if (!root || !btn) return;
-      if (state.offDuty) {
-        root.classList.add('off-duty-mode');
-        btn.textContent = '☀️ 온';
-      } else {
-        root.classList.remove('off-duty-mode');
-        btn.textContent = '🌙 오프';
-      }
+      if (state.offDuty) { root.classList.add('off-duty-mode'); btn.textContent = '☀️ 온'; }
+      else { root.classList.remove('off-duty-mode'); btn.textContent = '🌙 오프'; }
     }
 
     function toggleOffDuty() {
@@ -839,11 +970,9 @@
     function renderBattery() {
       const h = Number(state.batteries.husband ?? 70);
       const w = Number(state.batteries.wife ?? 75);
-
       document.getElementById('husbandBatteryLabel').textContent = `${h}%`;
       document.getElementById('husbandBatteryBar').style.width = `${h}%`;
       document.getElementById('husbandBatteryInput').value = h;
-
       document.getElementById('wifeBatteryLabel').textContent = `${w}%`;
       document.getElementById('wifeBatteryBar').style.width = `${w}%`;
       document.getElementById('wifeBatteryInput').value = w;
@@ -862,16 +991,10 @@
       }
     }
 
-    function updateBattery(who, val) {
-      state.batteries[who] = Number(val);
-      renderBattery();
-      saveState();
-    }
-
+    function updateBattery(who, val) { state.batteries[who] = Number(val); renderBattery(); saveState(); }
     function setBatteryQuick(who, val) {
       state.batteries[who] = Number(val);
-      renderBattery();
-      saveState();
+      renderBattery(); saveState();
       showToast(`${who === 'husband' ? '남편' : '아내'} 배터리 ${val}%로 설정했어요`);
     }
 
@@ -884,35 +1007,20 @@
     }
 
     function toggleTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      } else {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      else {
         timerInterval = setInterval(() => {
-          if (timerSeconds > 0) {
-            timerSeconds--;
-            updateTimerUI();
-          } else {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            updateTimerUI();
-            showToast('10분 리셋 완료! 정말 수고했어요 🎉');
-          }
+          if (timerSeconds > 0) { timerSeconds--; updateTimerUI(); }
+          else { clearInterval(timerInterval); timerInterval = null; updateTimerUI(); showToast('10분 리셋 완료! 정말 수고했어요 🎉'); }
         }, 1000);
       }
       updateTimerUI();
     }
 
-    function resetTimer() {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      timerSeconds = 600;
-      updateTimerUI();
-    }
+    function resetTimer() { clearInterval(timerInterval); timerInterval = null; timerSeconds = 600; updateTimerUI(); }
 
     function renderResetChecklist() {
-      const box = document.getElementById('resetChecklist');
-      box.innerHTML = state.resetChecklist.map(item => `
+      document.getElementById('resetChecklist').innerHTML = state.resetChecklist.map(item => `
         <button type="button" onclick="toggleResetItem('${item.id}')"
           class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl border text-left text-xs font-medium transition ${item.done ? 'bg-emerald-50 border-emerald-200 text-emerald-700 line-through' : 'bg-slate-50 border-slate-200 text-slate-700'}">
           <span>${item.done ? '✅' : '⬜'}</span>
@@ -925,23 +1033,18 @@
       const item = state.resetChecklist.find(i => i.id === id);
       if (!item) return;
       item.done = !item.done;
-      renderResetChecklist();
-      saveState();
+      renderResetChecklist(); saveState();
     }
 
     // ==================== 구역 상태 ====================
     const ZONE_STATES = ['깔끔', '보통', '정리 필요'];
     function renderZones() {
-      const grid = document.getElementById('zonesGrid');
-      grid.innerHTML = state.zones.map(z => {
-        const cls = z.status === '깔끔'
-          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-          : z.status === '보통'
-          ? 'bg-slate-50 border-slate-200 text-slate-700'
+      document.getElementById('zonesGrid').innerHTML = state.zones.map(z => {
+        const cls = z.status === '깔끔' ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+          : z.status === '보통' ? 'bg-slate-50 border-slate-200 text-slate-700'
           : 'bg-amber-50 border-amber-200 text-amber-700';
         return `
-          <button type="button" onclick="cycleZoneStatus('${z.id}')"
-            class="p-3 rounded-2xl border text-left transition ${cls}">
+          <button type="button" onclick="cycleZoneStatus('${z.id}')" class="p-3 rounded-2xl border text-left transition ${cls}">
             <div class="text-xs font-extrabold">${z.name}</div>
             <div class="text-[11px] font-semibold mt-0.5">${z.status}</div>
           </button>
@@ -952,18 +1055,14 @@
     function cycleZoneStatus(id) {
       const z = state.zones.find(item => item.id === id);
       if (!z) return;
-      const idx = ZONE_STATES.indexOf(z.status);
-      z.status = ZONE_STATES[(idx + 1) % ZONE_STATES.length];
-      renderZones();
-      saveState();
+      z.status = ZONE_STATES[(ZONE_STATES.indexOf(z.status) + 1) % ZONE_STATES.length];
+      renderZones(); saveState();
     }
 
     // ==================== 우리 집 온기 & 원터치 위로 ====================
     function getRecipientOptions() {
       const base = state.sender === '남편' ? ['아내', '가족 전체'] : ['남편', '가족 전체'];
-      for (let i = 1; i <= state.childCount; i++) {
-        base.push(`자녀${i}`);
-      }
+      for (let i = 1; i <= state.childCount; i++) base.push(`자녀${i}`);
       return base;
     }
 
@@ -971,155 +1070,89 @@
       state.sender = sender;
       const opts = getRecipientOptions();
       if (!opts.includes(state.target)) state.target = opts[0];
-      renderWarmthAndComfort();
-      saveState();
+      renderWarmthAndComfort(); saveState();
     }
-
-    function setMoodTarget(target) {
-      state.target = target;
-      renderWarmthAndComfort();
-      saveState();
-    }
-
-    function setMoodCategory(cat) {
-      state.moodCategory = cat;
-      renderWarmthAndComfort();
-      saveState();
-    }
-
-    function toggleEmojiPalette() {
-      const row = document.getElementById('emojiPaletteRow');
-      if (!row) return;
-      row.classList.toggle('hidden');
-    }
+    function setMoodTarget(target) { state.target = target; renderWarmthAndComfort(); saveState(); }
+    function setMoodCategory(cat) { state.moodCategory = cat; renderWarmthAndComfort(); saveState(); }
+    function toggleEmojiPalette() { const row = document.getElementById('emojiPaletteRow'); if (row) row.classList.toggle('hidden'); }
 
     function openCouponModal() {
       const total = Number(state.warmthPoints || 0);
       const badge = document.getElementById('couponStatusBadge');
       if (badge) badge.textContent = total >= 5000 ? '교환 가능 🎉' : `${total.toLocaleString('ko-KR')} / 5,000P`;
       const modal = document.getElementById('couponModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-
-    function closeCouponModal() {
-      const modal = document.getElementById('couponModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+    function closeCouponModal() { const modal = document.getElementById('couponModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
 
     function thankMessage(msgId) {
       const m = (state.messages || []).find(item => item.id === msgId);
       if (!m || m.thanked) return;
       m.thanked = true;
-
       const today = getTodayStr();
-      if (state.warmthTodayDate !== today) {
-        state.warmthTodayDate = today;
-        state.warmthTodayPoints = 0;
-      }
+      if (state.warmthTodayDate !== today) { state.warmthTodayDate = today; state.warmthTodayPoints = 0; }
       const addPts = Math.min(10, Math.max(0, 50 - Number(state.warmthTodayPoints || 0)));
       if (addPts > 0) {
         state.warmthTodayPoints = Number(state.warmthTodayPoints || 0) + addPts;
         state.warmthPoints = Number(state.warmthPoints || 0) + addPts;
       }
-      // 받는 사람 배터리도 소폭 충전
       if (m.to === '남편') state.batteries.husband = Math.min(100, Number(state.batteries.husband || 0) + 5);
       if (m.to === '아내') state.batteries.wife = Math.min(100, Number(state.batteries.wife || 0) + 5);
-
-      renderBattery();
-      renderWarmthAndComfort();
-      saveState();
+      renderBattery(); renderWarmthAndComfort(); saveState();
       showToast(addPts > 0 ? `고마워 완료! 온기 +${addPts}P & 배터리 +5%` : '고마워! (오늘 최대 50P 적립 완료)');
     }
 
     function renderWarmthAndComfort() {
-      // 오늘 날짜 바뀌면 일일 적립 리셋
       const today = getTodayStr();
-      if (state.warmthTodayDate !== today) {
-        state.warmthTodayDate = today;
-        state.warmthTodayPoints = 0;
-      }
-
-      // 우리 집 온기 게이지
+      if (state.warmthTodayDate !== today) { state.warmthTodayDate = today; state.warmthTodayPoints = 0; }
       const totalPts = Number(state.warmthPoints || 0);
       const todayPts = Number(state.warmthTodayPoints || 0);
-      const remainPts = Math.max(0, 5000 - totalPts);
-      const remainDays = Math.ceil(remainPts / 50);
+      const remainDays = Math.ceil(Math.max(0, 5000 - totalPts) / 50);
 
-      const dDayEl = document.getElementById('warmthDDayBadge');
-      const totalPtsEl = document.getElementById('warmthTotalPoints');
-      const totalBarEl = document.getElementById('warmthTotalBar');
-      const remainEl = document.getElementById('warmthRemainText');
-      const todayPtsEl = document.getElementById('warmthTodayPoints');
-      const todayBarEl = document.getElementById('warmthTodayBar');
+      document.getElementById('warmthDDayBadge').textContent = remainDays <= 0 ? '달성!' : `D-${remainDays}`;
+      document.getElementById('warmthTotalPoints').textContent = totalPts.toLocaleString('ko-KR');
+      document.getElementById('warmthTotalBar').style.width = `${Math.min(100, Math.max(1, Math.round((totalPts / 5000) * 100)))}%`;
+      document.getElementById('warmthRemainText').textContent = remainDays <= 0 ? '5,000P 달성! 쿠폰을 확인하세요' : `남은 기간 약 D-${remainDays}일 (하루 최대 50P)`;
+      document.getElementById('warmthTodayPoints').textContent = todayPts;
+      document.getElementById('warmthTodayBar').style.width = `${Math.min(100, Math.round((todayPts / 50) * 100))}%`;
 
-      if (dDayEl) dDayEl.textContent = remainDays <= 0 ? '달성!' : `D-${remainDays}`;
-      if (totalPtsEl) totalPtsEl.textContent = totalPts.toLocaleString('ko-KR');
-      if (totalBarEl) totalBarEl.style.width = `${Math.min(100, Math.max(1, Math.round((totalPts / 5000) * 100)))}%`;
-      if (remainEl) remainEl.textContent = remainDays <= 0 ? '5,000P 달성! 쿠폰을 확인하세요' : `남은 기간 약 D-${remainDays}일 (하루 최대 50P)`;
-      if (todayPtsEl) todayPtsEl.textContent = todayPts;
-      if (todayBarEl) todayBarEl.style.width = `${Math.min(100, Math.round((todayPts / 50) * 100))}%`;
-
-      // 보내는 이 버튼
       const hBtn = document.getElementById('senderHusbandBtn');
       const wBtn = document.getElementById('senderWifeBtn');
-      if (state.sender === '남편') {
-        hBtn.className = 'px-3 py-1 rounded-xl font-bold border bg-slate-900 text-white border-slate-900';
-        wBtn.className = 'px-3 py-1 rounded-xl font-bold border bg-slate-50 text-slate-600 border-slate-200';
-      } else {
-        wBtn.className = 'px-3 py-1 rounded-xl font-bold border bg-slate-900 text-white border-slate-900';
-        hBtn.className = 'px-3 py-1 rounded-xl font-bold border bg-slate-50 text-slate-600 border-slate-200';
-      }
+      hBtn.className = state.sender === '남편' ? 'px-3 py-1 rounded-xl font-bold border bg-slate-900 text-white border-slate-900' : 'px-3 py-1 rounded-xl font-bold border bg-slate-50 text-slate-600 border-slate-200';
+      wBtn.className = state.sender === '아내' ? 'px-3 py-1 rounded-xl font-bold border bg-slate-900 text-white border-slate-900' : 'px-3 py-1 rounded-xl font-bold border bg-slate-50 text-slate-600 border-slate-200';
 
-      // 받는 이 드롭다운
       const opts = getRecipientOptions();
       if (!opts.includes(state.target)) state.target = opts[0];
       const targetSel = document.getElementById('moodTargetSelect');
-      if (targetSel) {
-        targetSel.innerHTML = opts.map(o => `<option value="${o}">받는 이: ${o}</option>`).join('');
-        targetSel.value = state.target;
-      }
+      targetSel.innerHTML = opts.map(o => `<option value="${o}">받는 이: ${o}</option>`).join('');
+      targetSel.value = state.target;
 
-      // 감정 카테고리 탭
       const activeCat = MOOD_CATEGORIES[state.moodCategory] ? state.moodCategory : '화해·사과';
       state.moodCategory = activeCat;
-      const tabsEl = document.getElementById('moodCategoryTabs');
-      if (tabsEl) {
-        tabsEl.innerHTML = Object.keys(MOOD_CATEGORIES).map(catKey => `
-          <button type="button" onclick="setMoodCategory('${catKey}')"
-            class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition ${activeCat === catKey ? 'bg-rose-500 text-white shadow-sm' : 'bg-amber-50 text-slate-700 hover:bg-amber-100'}">
-            ${MOOD_CATEGORIES[catKey].label}
-          </button>
-        `).join('');
-      }
+      document.getElementById('moodCategoryTabs').innerHTML = Object.keys(MOOD_CATEGORIES).map(catKey => `
+        <button type="button" onclick="setMoodCategory('${catKey}')"
+          class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition ${activeCat === catKey ? 'bg-rose-500 text-white shadow-sm' : 'bg-amber-50 text-slate-700 hover:bg-amber-100'}">
+          ${MOOD_CATEGORIES[catKey].label}
+        </button>
+      `).join('');
 
-      // 추천 문구 2열 버튼
-      const presetGrid = document.getElementById('moodPresetGrid');
-      if (presetGrid) {
-        const presets = MOOD_CATEGORIES[activeCat].presets || [];
-        presetGrid.innerHTML = presets.map((msg, idx) => `
-          <button type="button" onclick="selectMoodMessage('${msg.replace(/'/g, "\\'")}')"
-            class="p-3 rounded-2xl text-xs font-bold text-left border transition ${idx % 2 === 1 ? 'bg-rose-50/70 border-rose-100 text-orange-700' : 'bg-amber-50/60 border-amber-100 text-slate-800'} hover:scale-[0.99]">
-            ${msg}
-          </button>
-        `).join('');
-      }
+      const presets = MOOD_CATEGORIES[activeCat].presets || [];
+      document.getElementById('moodPresetGrid').innerHTML = presets.map((msg, idx) => `
+        <button type="button" onclick="selectMoodMessage('${msg.replace(/'/g, "\\'")}')"
+          class="p-3 rounded-2xl text-xs font-bold text-left border transition ${idx % 2 === 1 ? 'bg-rose-50/70 border-rose-100 text-orange-700' : 'bg-amber-50/60 border-amber-100 text-slate-800'} hover:scale-[0.99]">
+          ${msg}
+        </button>
+      `).join('');
 
-      // 메시지 목록
       const list = document.getElementById('familyMessagesList');
       document.getElementById('messageCountBadge').textContent = `${state.messages.length}개`;
-      if (!state.messages.length) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">아직 메시지가 없어요. 첫 안부를 남겨보세요!</p>`;
-        return;
-      }
+      if (!state.messages.length) { list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">아직 메시지가 없어요. 첫 안부를 남겨보세요!</p>`; return; }
       list.innerHTML = state.messages.slice().reverse().map(m => {
         const isMine = m.from === state.sender;
         return `
           <div class="p-2.5 rounded-2xl border ${isMine ? 'bg-orange-50/70 border-orange-100 ml-6' : 'bg-slate-50 border-slate-200 mr-6'}">
             <div class="flex items-center justify-between text-[10px] font-bold text-slate-500 mb-0.5">
-              <span>${m.from} → ${m.to}</span>
-              <span>${m.time || ''}</span>
+              <span>${m.from} → ${m.to}</span><span>${m.time || ''}</span>
             </div>
             <p class="text-xs font-medium text-slate-800 break-words">${m.text}</p>
             <div class="flex justify-end mt-1.5">
@@ -1133,33 +1166,17 @@
       }).join('');
     }
 
-    function appendEmojiToMessage(emoji) {
-      const input = document.getElementById('customFamilyMessageInput');
-      if (!input) return;
-      input.value = `${input.value}${emoji}`;
-      input.focus();
-    }
-
+    function appendEmojiToMessage(emoji) { const input = document.getElementById('customFamilyMessageInput'); if (!input) return; input.value = `${input.value}${emoji}`; input.focus(); }
     function selectMoodMessage(text) {
       const now = new Date();
       const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       state.messages.push({ id: `m_${Date.now()}`, from: state.sender, to: state.target, text, time, thanked: false });
-      renderWarmthAndComfort();
-      saveState();
-      showToast(`${state.target}에게 보냈어요`);
+      renderWarmthAndComfort(); saveState(); showToast(`${state.target}에게 보냈어요`);
     }
-
-    function sendCustomFamilyMessage() {
-      const input = document.getElementById('customFamilyMessageInput');
-      const text = (input.value || '').trim();
-      if (!text) return;
-      input.value = '';
-      selectMoodMessage(text);
-    }
+    function sendCustomFamilyMessage() { const input = document.getElementById('customFamilyMessageInput'); const text = (input.value || '').trim(); if (!text) return; input.value = ''; selectMoodMessage(text); }
 
     // ==================== 영수증 & 자녀 그룹 & OCR ====================
     const CHILD_ORDINALS = ['첫째', '둘째', '셋째', '넷째', '다섯째'];
-
     function getGroupLabel(groupKey) {
       if (groupKey === 'fixed') return '고정비 · 생활비';
       const idx = Number(groupKey.replace('child_', ''));
@@ -1167,178 +1184,83 @@
       if (item && item.label) return item.label.replace(/\s*교육비$/, '');
       return `${CHILD_ORDINALS[idx - 1] || `자녀${idx}`}`;
     }
-
-    function getAllReceiptDates() {
-      const set = new Set();
-      state.economicItems.forEach(item => {
-        (item.entries || []).forEach(e => {
-          if (e.date) set.add(e.date);
-        });
-      });
-      return Array.from(set).sort().reverse();
-    }
-
-    function getAllReceiptMonths() {
-      const set = new Set();
-      state.economicItems.forEach(item => {
-        (item.entries || []).forEach(e => {
-          if (e.date && /^\d{4}-\d{2}/.test(e.date)) {
-            set.add(e.date.slice(0, 7));
-          }
-        });
-      });
-      return Array.from(set).sort().reverse();
-    }
-
+    function getAllReceiptDates() { const set = new Set(); state.economicItems.forEach(item => (item.entries || []).forEach(e => { if (e.date) set.add(e.date); })); return Array.from(set).sort().reverse(); }
+    function getAllReceiptMonths() { const set = new Set(); state.economicItems.forEach(item => (item.entries || []).forEach(e => { if (e.date && /^\d{4}-\d{2}/.test(e.date)) set.add(e.date.slice(0, 7)); })); return Array.from(set).sort().reverse(); }
     function matchesReceiptFilter(entryDate) {
-      const monthFilter = state.receiptMonthFilter || 'all';
-      const dateFilter = state.receiptDateFilter || 'all';
-      if (dateFilter !== 'all') return entryDate === dateFilter;
-      if (monthFilter !== 'all') return !!(entryDate && entryDate.startsWith(monthFilter));
+      const mf = state.receiptMonthFilter || 'all', df = state.receiptDateFilter || 'all';
+      if (df !== 'all') return entryDate === df;
+      if (mf !== 'all') return !!(entryDate && entryDate.startsWith(mf));
       return true;
     }
-
     function getItemTotalForFilter(item) {
-      const monthFilter = state.receiptMonthFilter || 'all';
-      const dateFilter = state.receiptDateFilter || 'all';
       const entries = item.entries || [];
-      if (entries.length > 0) {
-        return entries
-          .filter(e => matchesReceiptFilter(e.date))
-          .reduce((sum, e) => sum + Number(e.amount || 0), 0);
-      }
-      return (monthFilter === 'all' && dateFilter === 'all') ? Number(item.amount || 0) : 0;
+      if (entries.length > 0) return entries.filter(e => matchesReceiptFilter(e.date)).reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      return ((state.receiptMonthFilter || 'all') === 'all' && (state.receiptDateFilter || 'all') === 'all') ? Number(item.amount || 0) : 0;
     }
-
     function setReceiptMonthFilter(val) {
       state.receiptMonthFilter = val;
-      // 월을 바꾸면 해당 월에 속하지 않는 날짜 필터는 초기화
-      if (val !== 'all' && state.receiptDateFilter !== 'all' && !state.receiptDateFilter.startsWith(val)) {
-        state.receiptDateFilter = 'all';
-      }
-      renderReceipt();
-      saveState();
+      if (val !== 'all' && state.receiptDateFilter !== 'all' && !state.receiptDateFilter.startsWith(val)) state.receiptDateFilter = 'all';
+      renderReceipt(); saveState();
     }
-
     function setReceiptDateFilter(val) {
       state.receiptDateFilter = val;
-      if (val !== 'all' && /^\d{4}-\d{2}/.test(val)) {
-        state.receiptMonthFilter = val.slice(0, 7);
-      }
-      renderReceipt();
-      saveState();
+      if (val !== 'all' && /^\d{4}-\d{2}/.test(val)) state.receiptMonthFilter = val.slice(0, 7);
+      renderReceipt(); saveState();
     }
-
-    function toggleEconGroup(groupKey) {
-      state.collapsedEconGroups[groupKey] = !state.collapsedEconGroups[groupKey];
-      renderReceipt();
-      saveState();
-    }
-
+    function toggleEconGroup(groupKey) { state.collapsedEconGroups[groupKey] = !state.collapsedEconGroups[groupKey]; renderReceipt(); saveState(); }
     function addChildSlot() {
-      if (state.childCount >= 5) {
-        showToast('자녀는 최대 5명까지 추가할 수 있어요');
-        return;
-      }
+      if (state.childCount >= 5) { showToast('자녀는 최대 5명까지 추가할 수 있어요'); return; }
       state.childCount++;
-      const idx = state.childCount;
-      const groupKey = `child_${idx}`;
-      const label = `${CHILD_ORDINALS[idx - 1] || `자녀${idx}`} 교육비`;
-      if (!state.economicItems.some(it => it.group === groupKey)) {
-        state.economicItems.push({
-          id: `${groupKey}_edu`,
-          group: groupKey,
-          label,
-          amount: 0,
-          entries: []
-        });
-      }
-      renderReceipt();
-      saveState();
-      showToast(`${label} 항목을 추가했어요`);
+      const groupKey = `child_${state.childCount}`, label = `${CHILD_ORDINALS[state.childCount - 1] || `자녀${state.childCount}`} 교육비`;
+      if (!state.economicItems.some(it => it.group === groupKey)) state.economicItems.push({ id: `${groupKey}_edu`, group: groupKey, label, amount: 0, entries: [] });
+      renderReceipt(); saveState(); showToast(`${label} 항목을 추가했어요`);
     }
-
     function removeChildGroup() {
       if (state.childCount <= 0) return;
-      const idx = state.childCount;
-      const groupKey = `child_${idx}`;
-      state.economicItems = state.economicItems.filter(it => it.group !== groupKey);
-      state.childCount--;
-      renderReceipt();
-      saveState();
-      showToast('마지막 자녀 그룹을 제거했어요');
+      state.economicItems = state.economicItems.filter(it => it.group !== `child_${state.childCount}`);
+      state.childCount--; renderReceipt(); saveState(); showToast('마지막 자녀 그룹을 제거했어요');
     }
 
     function renderReceipt() {
       document.getElementById('childCountLabel').textContent = `${state.childCount}명`;
-
-      // 월별 & 날짜별 필터 옵션 갱신
-      const monthSelect = document.getElementById('receiptMonthFilter');
-      const months = getAllReceiptMonths();
-      const currentMonth = state.receiptMonthFilter || 'all';
-      monthSelect.innerHTML = `<option value="all">전체 월</option>` +
-        months.map(m => `<option value="${m}">${m}</option>`).join('');
-      monthSelect.value = months.includes(currentMonth) ? currentMonth : 'all';
+      const monthSelect = document.getElementById('receiptMonthFilter'), months = getAllReceiptMonths();
+      monthSelect.innerHTML = `<option value="all">전체 월</option>` + months.map(m => `<option value="${m}">${m}</option>`).join('');
+      monthSelect.value = months.includes(state.receiptMonthFilter || 'all') ? state.receiptMonthFilter : 'all';
       state.receiptMonthFilter = monthSelect.value;
 
-      const dateSelect = document.getElementById('receiptDateFilter');
-      const allDates = getAllReceiptDates();
-      const dates = state.receiptMonthFilter === 'all'
-        ? allDates
-        : allDates.filter(d => d.startsWith(state.receiptMonthFilter));
-      const currentFilter = state.receiptDateFilter || 'all';
-      dateSelect.innerHTML = `<option value="all">전체 날짜</option>` +
-        dates.map(d => `<option value="${d}">${d}</option>`).join('');
-      dateSelect.value = dates.includes(currentFilter) ? currentFilter : 'all';
+      const dateSelect = document.getElementById('receiptDateFilter'), allDates = getAllReceiptDates();
+      const dates = state.receiptMonthFilter === 'all' ? allDates : allDates.filter(d => d.startsWith(state.receiptMonthFilter));
+      dateSelect.innerHTML = `<option value="all">전체 날짜</option>` + dates.map(d => `<option value="${d}">${d}</option>`).join('');
+      dateSelect.value = dates.includes(state.receiptDateFilter || 'all') ? state.receiptDateFilter : 'all';
       state.receiptDateFilter = dateSelect.value;
 
-      document.getElementById('receiptDateBadge').textContent =
-        state.receiptDateFilter !== 'all'
-          ? state.receiptDateFilter
-          : (state.receiptMonthFilter !== 'all' ? `${state.receiptMonthFilter} 집계` : '전체 기간');
+      document.getElementById('receiptDateBadge').textContent = state.receiptDateFilter !== 'all' ? state.receiptDateFilter : (state.receiptMonthFilter !== 'all' ? `${state.receiptMonthFilter} 집계` : '전체 기간');
 
       const groups = new Map();
       groups.set('fixed', []);
-      for (let i = 1; i <= (state.childCount || 0); i++) {
-        groups.set(`child_${i}`, []);
-      }
-      state.economicItems.forEach(item => {
-        const groupKey = item.group || 'fixed';
-        if (!groups.has(groupKey)) groups.set(groupKey, []);
-        groups.get(groupKey).push(item);
-      });
+      for (let i = 1; i <= (state.childCount || 0); i++) groups.set(`child_${i}`, []);
+      state.economicItems.forEach(item => { const k = item.group || 'fixed'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(item); });
 
       let grandTotal = 0;
       const htmlParts = [];
-
       groups.forEach((items, groupKey) => {
         if (items.length === 0 && groupKey !== 'fixed') return;
-        const isChild = groupKey.startsWith('child_');
-        const isCollapsed = !!state.collapsedEconGroups[groupKey];
+        const isChild = groupKey.startsWith('child_'), isCollapsed = !!state.collapsedEconGroups[groupKey];
         const groupTotal = items.reduce((s, it) => s + getItemTotalForFilter(it), 0);
         grandTotal += groupTotal;
-
         const firstChildItemId = items[0] ? items[0].id : '';
-
         const headerHtml = `
           <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-50 border-b border-slate-100">
-            <button type="button" onclick="toggleEconGroup('${groupKey}')"
-              class="flex-1 flex items-center justify-between text-left min-w-0">
+            <button type="button" onclick="toggleEconGroup('${groupKey}')" class="flex-1 flex items-center justify-between text-left min-w-0">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="text-xs text-slate-400">${isCollapsed ? '▸' : '▾'}</span>
                 <span class="text-xs font-extrabold text-slate-800 truncate">${getGroupLabel(groupKey)}</span>
               </div>
               <span class="text-xs font-extrabold text-slate-700 shrink-0 ml-2">${formatWon(groupTotal)}</span>
             </button>
-            ${isChild && firstChildItemId ? `
-              <button type="button" onclick="openExpenseModal('${firstChildItemId}')"
-                class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 shrink-0">
-                + Add
-              </button>
-            ` : ''}
+            ${isChild && firstChildItemId ? `<button type="button" onclick="openExpenseModal('${firstChildItemId}')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 shrink-0">+ Add</button>` : ''}
           </div>
         `;
-
         let bodyHtml = '';
         if (!isCollapsed) {
           bodyHtml = `<div class="divide-y divide-slate-100">` + items.map(item => {
@@ -1350,7 +1272,6 @@
                 <span class="font-semibold shrink-0 ml-2">${formatWon(e.amount)}</span>
               </div>
             `).join('');
-
             return `
               <div class="px-3.5 py-2.5 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
@@ -1360,12 +1281,7 @@
                   </button>
                   <div class="flex items-center gap-2 shrink-0">
                     <span class="text-xs font-extrabold text-slate-900">${formatWon(total)}</span>
-                    ${!isChild ? `
-                      <button type="button" onclick="openExpenseModal('${item.id}')"
-                        class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white hover:bg-slate-800">
-                        + Add
-                      </button>
-                    ` : ''}
+                    ${!isChild ? `<button type="button" onclick="openExpenseModal('${item.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white hover:bg-slate-800">+ Add</button>` : ''}
                   </div>
                 </div>
                 ${entryPreview ? `<div class="space-y-0.5 pt-0.5">${entryPreview}</div>` : ''}
@@ -1373,92 +1289,47 @@
             `;
           }).join('') + `</div>`;
         }
-
-        htmlParts.push(`
-          <div class="card-surface bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-            ${headerHtml}
-            ${bodyHtml}
-          </div>
-        `);
+        htmlParts.push(`<div class="card-surface bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">${headerHtml}${bodyHtml}</div>`);
       });
 
       document.getElementById('economicList').innerHTML = htmlParts.join('');
       document.getElementById('monthlyTotalText').textContent = formatWon(grandTotal);
-
       let daysForAvg = 30;
-      if (state.receiptDateFilter !== 'all') {
-        daysForAvg = 1;
-      } else if (state.receiptMonthFilter !== 'all') {
-        const [y, m] = state.receiptMonthFilter.split('-').map(Number);
-        if (y && m) daysForAvg = new Date(y, m, 0).getDate();
-      }
+      if (state.receiptDateFilter !== 'all') daysForAvg = 1;
+      else if (state.receiptMonthFilter !== 'all') { const [y, m] = state.receiptMonthFilter.split('-').map(Number); if (y && m) daysForAvg = new Date(y, m, 0).getDate(); }
       document.getElementById('dailyAverageText').textContent = `일 평균 약 ${formatWon(Math.round(grandTotal / daysForAvg))}`;
-
       renderChoreActorUI();
     }
 
-    // ==================== 지출 내역 팝업 & OCR ====================
     function openExpenseModal(itemId) {
       activeExpenseItemId = itemId;
       const item = state.economicItems.find(it => it.id === itemId);
       if (!item) return;
-
       document.getElementById('expenseModalTitle').textContent = item.label;
-      document.getElementById('expenseDateInput').value =
-        state.receiptDateFilter !== 'all'
-          ? state.receiptDateFilter
-          : (state.receiptMonthFilter !== 'all' ? `${state.receiptMonthFilter}-01` : getTodayStr());
+      document.getElementById('expenseDateInput').value = state.receiptDateFilter !== 'all' ? state.receiptDateFilter : (state.receiptMonthFilter !== 'all' ? `${state.receiptMonthFilter}-01` : getTodayStr());
       document.getElementById('expenseMemoInput').value = '';
       document.getElementById('expenseAmountInput').value = '';
       document.getElementById('ocrStatusText').classList.add('hidden');
-
       const chipsEl = document.getElementById('eduQuickChips');
       if (item.group && item.group.startsWith('child_')) {
-        chipsEl.classList.remove('hidden');
-        chipsEl.classList.add('flex');
-        chipsEl.innerHTML = EDU_QUICK_ITEMS.map(label => `
-          <button type="button" onclick="document.getElementById('expenseMemoInput').value='${label}'"
-            class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
-            ${label}
-          </button>
-        `).join('');
-      } else {
-        chipsEl.classList.add('hidden');
-        chipsEl.classList.remove('flex');
-        chipsEl.innerHTML = '';
-      }
-
+        chipsEl.classList.remove('hidden'); chipsEl.classList.add('flex');
+        chipsEl.innerHTML = EDU_QUICK_ITEMS.map(label => `<button type="button" onclick="document.getElementById('expenseMemoInput').value='${label}'" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">${label}</button>`).join('');
+      } else { chipsEl.classList.add('hidden'); chipsEl.classList.remove('flex'); chipsEl.innerHTML = ''; }
       renderExpenseModalList();
       const modal = document.getElementById('expenseModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-
-    function closeExpenseModal() {
-      const modal = document.getElementById('expenseModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      activeExpenseItemId = null;
-    }
-
+    function closeExpenseModal() { const modal = document.getElementById('expenseModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); activeExpenseItemId = null; }
     function renderExpenseModalList() {
       const item = state.economicItems.find(it => it.id === activeExpenseItemId);
       if (!item) return;
       const entries = item.entries || [];
-      const total = entries.reduce((s, e) => s + Number(e.amount || 0), 0);
-      document.getElementById('expenseModalTotal').textContent = formatWon(total);
-
+      document.getElementById('expenseModalTotal').textContent = formatWon(entries.reduce((s, e) => s + Number(e.amount || 0), 0));
       const listEl = document.getElementById('expenseModalList');
-      if (!entries.length) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">아직 등록된 내역이 없어요.</p>`;
-        return;
-      }
+      if (!entries.length) { listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">아직 등록된 내역이 없어요.</p>`; return; }
       listEl.innerHTML = entries.map(e => `
         <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-slate-800 truncate">${e.memo || '지출'}</p>
-            <p class="text-[10px] text-slate-500">${e.date || ''}</p>
-          </div>
+          <div class="min-w-0"><p class="text-xs font-bold text-slate-800 truncate">${e.memo || '지출'}</p><p class="text-[10px] text-slate-500">${e.date || ''}</p></div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="text-xs font-extrabold text-slate-900">${formatWon(e.amount)}</span>
             <button type="button" onclick="openEditExpenseModal('${e.id}')" class="text-[11px] font-bold text-indigo-600 px-1.5 py-0.5 rounded-lg hover:bg-indigo-50">수정</button>
@@ -1467,450 +1338,189 @@
         </div>
       `).join('');
     }
-
     function openEditExpenseModal(entryId) {
       const item = state.economicItems.find(it => it.id === activeExpenseItemId);
-      if (!item || !Array.isArray(item.entries)) return;
-      const entry = item.entries.find(e => e.id === entryId);
+      const entry = item && Array.isArray(item.entries) ? item.entries.find(e => e.id === entryId) : null;
       if (!entry) return;
-
       editingExpenseEntryId = entryId;
       document.getElementById('editExpenseDateInput').value = entry.date || getTodayStr();
       document.getElementById('editExpenseMemoInput').value = entry.memo || '';
       document.getElementById('editExpenseAmountInput').value = Number(entry.amount || 0);
-
-      const modal = document.getElementById('editExpenseModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      const modal = document.getElementById('editExpenseModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-
-    function closeEditExpenseModal() {
-      const modal = document.getElementById('editExpenseModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      editingExpenseEntryId = null;
-    }
-
+    function closeEditExpenseModal() { const modal = document.getElementById('editExpenseModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); editingExpenseEntryId = null; }
     function saveEditedExpenseEntry() {
       const item = state.economicItems.find(it => it.id === activeExpenseItemId);
-      if (!item || !Array.isArray(item.entries) || !editingExpenseEntryId) return;
-      const entry = item.entries.find(e => e.id === editingExpenseEntryId);
+      const entry = item && Array.isArray(item.entries) ? item.entries.find(e => e.id === editingExpenseEntryId) : null;
       if (!entry) return;
-
-      const date = document.getElementById('editExpenseDateInput').value || getTodayStr();
-      const memo = (document.getElementById('editExpenseMemoInput').value || '').trim() || '영수증 지출';
       const amount = Number(document.getElementById('editExpenseAmountInput').value || 0);
-      if (!amount || amount <= 0) {
-        showToast('금액을 입력해 주세요');
-        return;
-      }
-
-      entry.date = date;
-      entry.memo = memo;
+      if (!amount || amount <= 0) { showToast('금액을 입력해 주세요'); return; }
+      entry.date = document.getElementById('editExpenseDateInput').value || getTodayStr();
+      entry.memo = (document.getElementById('editExpenseMemoInput').value || '').trim() || '영수증 지출';
       entry.amount = amount;
       item.amount = item.entries.reduce((s, e) => s + Number(e.amount || 0), 0);
-
-      closeEditExpenseModal();
-      renderExpenseModalList();
-      renderReceipt();
-      saveState();
-      showToast('지출 내역을 수정했어요');
+      closeEditExpenseModal(); renderExpenseModalList(); renderReceipt(); saveState(); showToast('지출 내역을 수정했어요');
     }
-
     function addExpenseEntry() {
       const item = state.economicItems.find(it => it.id === activeExpenseItemId);
       if (!item) return;
-      const date = document.getElementById('expenseDateInput').value || getTodayStr();
-      const memo = (document.getElementById('expenseMemoInput').value || '').trim() || '영수증 지출';
       const amount = Number(document.getElementById('expenseAmountInput').value || 0);
-      if (!amount || amount <= 0) {
-        showToast('금액을 입력해 주세요');
-        return;
-      }
+      if (!amount || amount <= 0) { showToast('금액을 입력해 주세요'); return; }
       if (!Array.isArray(item.entries)) item.entries = [];
-      item.entries.unshift({ id: `exp_${Date.now()}`, date, memo, amount });
+      item.entries.unshift({
+        id: `exp_${Date.now()}`,
+        date: document.getElementById('expenseDateInput').value || getTodayStr(),
+        memo: (document.getElementById('expenseMemoInput').value || '').trim() || '영수증 지출',
+        amount
+      });
       item.amount = item.entries.reduce((s, e) => s + Number(e.amount || 0), 0);
-
-      document.getElementById('expenseMemoInput').value = '';
-      document.getElementById('expenseAmountInput').value = '';
-      renderExpenseModalList();
-      renderReceipt();
-      saveState();
-      showToast(`${formatWon(amount)} 내역을 추가했어요`);
+      document.getElementById('expenseMemoInput').value = ''; document.getElementById('expenseAmountInput').value = '';
+      renderExpenseModalList(); renderReceipt(); saveState(); showToast(`${formatWon(amount)} 내역을 추가했어요`);
     }
-
     function deleteExpenseEntry(entryId) {
       const item = state.economicItems.find(it => it.id === activeExpenseItemId);
       if (!item || !Array.isArray(item.entries)) return;
       item.entries = item.entries.filter(e => e.id !== entryId);
       item.amount = item.entries.reduce((s, e) => s + Number(e.amount || 0), 0);
-      renderExpenseModalList();
-      renderReceipt();
-      saveState();
-      showToast('내역을 삭제했어요');
+      renderExpenseModalList(); renderReceipt(); saveState(); showToast('내역을 삭제했어요');
     }
-
     async function handleExpenseOcrFile(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const statusEl = document.getElementById('ocrStatusText');
-      statusEl.classList.remove('hidden');
-      statusEl.textContent = '영수증 글자를 읽는 중입니다... (잠시만 기다려 주세요)';
-
+      statusEl.classList.remove('hidden'); statusEl.textContent = '영수증 글자를 읽는 중입니다...';
       try {
-        if (typeof Tesseract === 'undefined') {
-          throw new Error('OCR 엔진이 아직 준비되지 않았습니다.');
-        }
+        if (typeof Tesseract === 'undefined') throw new Error('OCR 엔진 미준비');
         const result = await Tesseract.recognize(file, 'kor+eng');
-        const text = (result && result.data && result.data.text) ? result.data.text : '';
-        const amount = extractReceiptTotal(text);
-        if (amount > 0) {
-          document.getElementById('expenseAmountInput').value = amount;
-          statusEl.textContent = `인식 완료: ${formatWon(amount)} 자동 입력됨 (확인 후 추가하세요)`;
-          showToast(`총액 ${formatWon(amount)}을 자동으로 넣었어요`);
-        } else {
-          statusEl.textContent = '총액을 찾지 못했어요. 금액을 직접 입력해 주세요.';
-        }
-      } catch (err) {
-        console.warn('OCR error:', err);
-        statusEl.textContent = '인식에 실패했어요. 금액을 직접 입력해 주세요.';
-      } finally {
-        event.target.value = '';
-      }
+        const amount = extractReceiptTotal((result && result.data && result.data.text) ? result.data.text : '');
+        if (amount > 0) { document.getElementById('expenseAmountInput').value = amount; statusEl.textContent = `인식 완료: ${formatWon(amount)} 자동 입력됨`; showToast(`총액 ${formatWon(amount)}을 자동으로 넣었어요`); }
+        else statusEl.textContent = '총액을 찾지 못했어요. 직접 입력해 주세요.';
+      } catch (err) { statusEl.textContent = '인식에 실패했어요. 직접 입력해 주세요.'; }
+      finally { event.target.value = ''; }
     }
-
     function extractReceiptTotal(rawText) {
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const keywords = /합\s*계|총\s*액|결제\s*금액|승인\s*금액|청구\s*금액|받을\s*금액|TOTAL|AMOUNT/i;
       let candidate = 0;
-
       for (const line of lines) {
         if (keywords.test(line)) {
           const matches = line.replace(/,/g, '').match(/\d{3,8}/g);
-          if (matches) {
-            const nums = matches.map(Number).filter(n => n >= 100 && n < 50000000);
-            if (nums.length) candidate = Math.max(candidate, Math.max(...nums));
-          }
+          if (matches) { const nums = matches.map(Number).filter(n => n >= 100 && n < 50000000); if (nums.length) candidate = Math.max(candidate, Math.max(...nums)); }
         }
       }
       if (candidate > 0) return candidate;
-
-      const allNums = (rawText.replace(/,/g, '').match(/\d{3,8}/g) || [])
-        .map(Number)
-        .filter(n => n >= 500 && n < 20000000);
+      const allNums = (rawText.replace(/,/g, '').match(/\d{3,8}/g) || []).map(Number).filter(n => n >= 500 && n < 20000000);
       return allNums.length ? Math.max(...allNums) : 0;
     }
 
     // ==================== 가사 기록 ====================
-    function setChoreActor(actor) {
-      state.choreActor = actor;
-      renderChoreActorUI();
-      saveState();
-    }
-
+    function setChoreActor(actor) { state.choreActor = actor; renderChoreActorUI(); saveState(); }
     function renderChoreActorUI() {
-      const hBtn = document.getElementById('choreActorHusbandBtn');
-      const wBtn = document.getElementById('choreActorWifeBtn');
-      if (state.choreActor === '남편') {
-        hBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white';
-        wBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500';
-      } else {
-        wBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white';
-        hBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500';
-      }
-
-      const today = getTodayStr();
-      const todayChores = (state.chores || []).filter(c => c.date === today);
-      const hCount = todayChores.filter(c => c.actor === '남편').length;
-      const wCount = todayChores.filter(c => c.actor === '아내').length;
-
+      document.getElementById('choreActorHusbandBtn').className = state.choreActor === '남편' ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500';
+      document.getElementById('choreActorWifeBtn').className = state.choreActor === '아내' ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500';
+      const todayChores = (state.chores || []).filter(c => c.date === getTodayStr());
       document.getElementById('choreTotalBadge').textContent = `${todayChores.length}건`;
       document.getElementById('choreSummaryBox').innerHTML = todayChores.length
-        ? `<span>남편 ${hCount}건 · 아내 ${wCount}건</span><span class="font-bold text-slate-700">최근: ${todayChores[0].actor} ${todayChores[0].name}</span>`
+        ? `<span>남편 ${todayChores.filter(c => c.actor === '남편').length}건 · 아내 ${todayChores.filter(c => c.actor === '아내').length}건</span><span class="font-bold text-slate-700">최근: ${todayChores[0].actor} ${todayChores[0].name}</span>`
         : `<span>오늘 기록된 가사일이 없어요</span>`;
     }
-
-    function logChore(name) {
-      if (!Array.isArray(state.chores)) state.chores = [];
-      state.chores.unshift({ id: `c_${Date.now()}`, name, actor: state.choreActor, date: getTodayStr() });
-      renderChoreActorUI();
-      saveState();
-      showToast(`${state.choreActor} · ${name} 기록 완료!`);
-    }
+    function logChore(name) { if (!Array.isArray(state.chores)) state.chores = []; state.chores.unshift({ id: `c_${Date.now()}`, name, actor: state.choreActor, date: getTodayStr() }); renderChoreActorUI(); saveState(); showToast(`${state.choreActor} · ${name} 기록 완료!`); }
 
     // ==================== 퀘스트 ====================
-    function getQuestAssignees() {
-      const list = ['부부', '남편', '아내'];
-      for (let i = 1; i <= (state.childCount || 0); i++) {
-        list.push(`자녀${i}`);
-      }
-      return list;
-    }
-
+    function getQuestAssignees() { const list = ['부부', '남편', '아내']; for (let i = 1; i <= (state.childCount || 0); i++) list.push(`자녀${i}`); return list; }
     function renderQuestControls() {
-      const assignees = getQuestAssignees();
-      const filters = ['전체', ...assignees];
+      const assignees = getQuestAssignees(), filters = ['전체', ...assignees];
       if (!filters.includes(state.questFilter)) state.questFilter = '전체';
-
-      document.getElementById('questFilterBar').innerHTML = filters.map(f => `
-        <button type="button" onclick="filterQuests('${f}')"
-          class="px-3 py-1 rounded-xl text-[11px] font-bold border transition shrink-0 ${state.questFilter === f ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'}">
-          ${f}
-        </button>
-      `).join('');
-
-      document.getElementById('questFilterBar').className = 'flex gap-1.5 overflow-x-auto no-scrollbar pb-1';
-
-      document.getElementById('newQuestAssignee').innerHTML = assignees
-        .map(a => `<option value="${a}">${a}</option>`).join('');
+      const bar = document.getElementById('questFilterBar');
+      bar.className = 'flex gap-1.5 overflow-x-auto no-scrollbar pb-1';
+      bar.innerHTML = filters.map(f => `<button type="button" onclick="filterQuests('${f}')" class="px-3 py-1 rounded-xl text-[11px] font-bold border transition shrink-0 ${state.questFilter === f ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'}">${f}</button>`).join('');
+      document.getElementById('newQuestAssignee').innerHTML = assignees.map(a => `<option value="${a}">${a}</option>`).join('');
     }
-
-    function filterQuests(f) {
-      state.questFilter = f;
-      renderQuests();
-      saveState();
-    }
-
+    function filterQuests(f) { state.questFilter = f; renderQuests(); saveState(); }
     function renderQuests() {
       renderQuestControls();
-      const allQuests = state.quests || [];
-      const doneQuests = allQuests.filter(q => q.done);
-      const doneCount = doneQuests.length;
-      const pct = allQuests.length ? Math.round((doneCount / allQuests.length) * 100) : 0;
-      const totalPts = doneQuests.reduce((sum, q) => sum + (parseInt(q.points, 10) || 10), 0);
-
-      const progText = document.getElementById('questProgressText');
-      const progBar = document.getElementById('questProgressBar');
-      const ptsEl = document.getElementById('questTotalPoints');
-      if (progText) progText.textContent = `${doneCount} / ${allQuests.length} 완료 (${pct}%)`;
-      if (progBar) progBar.style.width = `${pct}%`;
-      if (ptsEl) ptsEl.textContent = `${totalPts.toLocaleString('ko-KR')}P`;
-
-      const list = document.getElementById('questList');
+      const allQuests = state.quests || [], doneQuests = allQuests.filter(q => q.done);
+      const pct = allQuests.length ? Math.round((doneQuests.length / allQuests.length) * 100) : 0;
+      document.getElementById('questProgressText').textContent = `${doneQuests.length} / ${allQuests.length} 완료 (${pct}%)`;
+      document.getElementById('questProgressBar').style.width = `${pct}%`;
+      document.getElementById('questTotalPoints').textContent = `${doneQuests.reduce((s, q) => s + (parseInt(q.points, 10) || 10), 0).toLocaleString('ko-KR')}P`;
       const filtered = allQuests.filter(q => state.questFilter === '전체' || q.assignee === state.questFilter);
-      if (!filtered.length) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">표시할 퀘스트가 없어요.</p>`;
-        return;
-      }
-      list.innerHTML = filtered.map(q => {
-        const pts = parseInt(q.points, 10) || 10;
-        return `
-          <div class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border ${q.done ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
-            <button type="button" onclick="toggleQuest('${q.id}')" class="flex-1 flex items-center gap-2 text-left text-xs ${q.done ? 'line-through text-emerald-700' : 'text-slate-800 font-medium'}">
-              <span>${q.done ? '✅' : '⬜'}</span>
-              <span class="flex-1">${q.text}</span>
-              <span class="px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold ${q.done ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-700'}">+${pts}P</span>
-              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white border border-slate-200 text-slate-600">${q.assignee}</span>
-            </button>
-            <button type="button" onclick="deleteQuest('${q.id}')" class="text-[11px] text-rose-500 font-bold px-1.5">✕</button>
-          </div>
-        `;
-      }).join('');
+      document.getElementById('questList').innerHTML = filtered.length ? filtered.map(q => `
+        <div class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border ${q.done ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+          <button type="button" onclick="toggleQuest('${q.id}')" class="flex-1 flex items-center gap-2 text-left text-xs ${q.done ? 'line-through text-emerald-700' : 'text-slate-800 font-medium'}">
+            <span>${q.done ? '✅' : '⬜'}</span><span class="flex-1">${q.text}</span>
+            <span class="px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold ${q.done ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-700'}">+${parseInt(q.points, 10) || 10}P</span>
+            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white border border-slate-200 text-slate-600">${q.assignee}</span>
+          </button>
+          <button type="button" onclick="deleteQuest('${q.id}')" class="text-[11px] text-rose-500 font-bold px-1.5">✕</button>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-400 text-center py-4">표시할 퀘스트가 없어요.</p>`;
     }
-
-    function quickAddQuest(text, assignee, points) {
-      if (!Array.isArray(state.quests)) state.quests = [];
-      state.quests.unshift({ id: `q_${Date.now()}`, text, assignee, points: Number(points || 10), done: false });
-      renderQuests();
-      saveState();
-      showToast(`퀘스트 추가: ${text} (+${points}P)`);
-    }
-
-    function addSelectedQuickQuest() {
-      const sel = document.getElementById('quickQuestSelect');
-      if (!sel || !sel.value) {
-        showToast('추가할 퀘스트를 선택해 주세요');
-        return;
-      }
-      const [text, assignee, pts] = sel.value.split('|');
-      quickAddQuest(text, assignee || '부부', Number(pts || 10));
-      sel.value = '';
-    }
-
-    function addQuest() {
-      const input = document.getElementById('newQuestInput');
-      const text = (input.value || '').trim();
-      if (!text) return;
-      const assignee = document.getElementById('newQuestAssignee').value || '부부';
-      state.quests.unshift({ id: `q_${Date.now()}`, text, assignee, points: 10, done: false });
-      input.value = '';
-      renderQuests();
-      saveState();
-    }
-
+    function quickAddQuest(text, assignee, points) { if (!Array.isArray(state.quests)) state.quests = []; state.quests.unshift({ id: `q_${Date.now()}`, text, assignee, points: Number(points || 10), done: false }); renderQuests(); saveState(); showToast(`퀘스트 추가: ${text} (+${points}P)`); }
+    function addSelectedQuickQuest() { const sel = document.getElementById('quickQuestSelect'); if (!sel || !sel.value) { showToast('추가할 퀘스트를 선택해 주세요'); return; } const [text, assignee, pts] = sel.value.split('|'); quickAddQuest(text, assignee || '부부', Number(pts || 10)); sel.value = ''; }
+    function addQuest() { const input = document.getElementById('newQuestInput'); const text = (input.value || '').trim(); if (!text) return; state.quests.unshift({ id: `q_${Date.now()}`, text, assignee: document.getElementById('newQuestAssignee').value || '부부', points: 10, done: false }); input.value = ''; renderQuests(); saveState(); }
     function toggleQuest(id) {
       const q = state.quests.find(item => item.id === id);
       if (!q) return;
       q.done = !q.done;
       const pts = Math.max(0, parseInt(q.points, 10) || 10);
-
       if (q.done) {
         const today = getTodayStr();
-        if (state.warmthTodayDate !== today) {
-          state.warmthTodayDate = today;
-          state.warmthTodayPoints = 0;
-        }
-        const remainDaily = Math.max(0, 50 - Number(state.warmthTodayPoints || 0));
-        const addWarmth = Math.min(pts, remainDaily);
-        if (addWarmth > 0) {
-          state.warmthTodayPoints = Number(state.warmthTodayPoints || 0) + addWarmth;
-          state.warmthPoints = Number(state.warmthPoints || 0) + addWarmth;
-          q.warmthGranted = addWarmth;
-          showToast(`+${pts}P 획득! (온기 +${addWarmth}P 적립) 🎉`);
-        } else {
-          q.warmthGranted = 0;
-          showToast(`+${pts}P 획득! (오늘 온기 한도 50P 완료)`);
-        }
+        if (state.warmthTodayDate !== today) { state.warmthTodayDate = today; state.warmthTodayPoints = 0; }
+        const addWarmth = Math.min(pts, Math.max(0, 50 - Number(state.warmthTodayPoints || 0)));
+        if (addWarmth > 0) { state.warmthTodayPoints = Number(state.warmthTodayPoints || 0) + addWarmth; state.warmthPoints = Number(state.warmthPoints || 0) + addWarmth; q.warmthGranted = addWarmth; showToast(`+${pts}P 획득! (온기 +${addWarmth}P 적립) 🎉`); }
+        else { q.warmthGranted = 0; showToast(`+${pts}P 획득! (오늘 온기 한도 50P 완료)`); }
       } else {
         const granted = Math.max(0, Number(q.warmthGranted || 0));
-        if (granted > 0) {
-          state.warmthPoints = Math.max(0, Number(state.warmthPoints || 0) - granted);
-          if (state.warmthTodayDate === getTodayStr()) {
-            state.warmthTodayPoints = Math.max(0, Number(state.warmthTodayPoints || 0) - granted);
-          }
-          q.warmthGranted = 0;
-        }
+        if (granted > 0) { state.warmthPoints = Math.max(0, Number(state.warmthPoints || 0) - granted); if (state.warmthTodayDate === getTodayStr()) state.warmthTodayPoints = Math.max(0, Number(state.warmthTodayPoints || 0) - granted); q.warmthGranted = 0; }
         showToast('퀘스트 완료를 취소했어요');
       }
-
-      renderWarmthAndComfort();
-      renderQuests();
-      saveState();
+      renderWarmthAndComfort(); renderQuests(); saveState();
     }
+    function deleteQuest(id) { state.quests = state.quests.filter(item => item.id !== id); renderQuests(); saveState(); }
 
-    function deleteQuest(id) {
-      state.quests = state.quests.filter(item => item.id !== id);
-      renderQuests();
-      saveState();
-    }
-
-    // ==================== Firebase 클라우드 동기화 (선택) ====================
+    // ==================== Firebase 클라우드 동기화 ====================
     function openSyncModal() {
       document.getElementById('roomCodeInput').value = coupleRoomCode;
-      document.getElementById('firebaseConfigInput').value =
-        localStorage.getItem(FB_CONFIG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
-      const modal = document.getElementById('syncModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      document.getElementById('firebaseConfigInput').value = localStorage.getItem(FB_CONFIG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      renderConnectedMembersUI();
+      const modal = document.getElementById('syncModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-
-    function closeSyncModal() {
-      const modal = document.getElementById('syncModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
+    function closeSyncModal() { const modal = document.getElementById('syncModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
     function saveRoomCode() {
       const val = (document.getElementById('roomCodeInput').value || '').trim().toUpperCase();
       if (!val) return;
-      coupleRoomCode = val;
-      localStorage.setItem(ROOM_KEY, coupleRoomCode);
-      showToast(`공유 코드: ${coupleRoomCode}`);
-      if (db && currentUser) {
-        subscribeToRoom(coupleRoomCode);
-      } else {
-        initCloudSync();
-      }
+      coupleRoomCode = val; localStorage.setItem(ROOM_KEY, coupleRoomCode); showToast(`공유 코드: ${coupleRoomCode}`);
+      if (db && currentUser) { subscribeToRoom(coupleRoomCode); upsertMemberPresence(); } else initCloudSync();
     }
-
     function copyTextFallback(text, successMsg) {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast(successMsg);
-          });
-          return;
-        }
-      } catch (e) {}
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta);
       showToast(successMsg);
     }
-
-    function copyRoomCode() {
-      const val = (document.getElementById('roomCodeInput').value || coupleRoomCode || '').trim().toUpperCase();
-      copyTextFallback(val, `공유 코드(${val})를 복사했어요`);
-    }
-
-    function copyInviteLink() {
-      const val = (document.getElementById('roomCodeInput').value || coupleRoomCode || '').trim().toUpperCase();
-      const url = new URL(window.location.href);
-      url.searchParams.set('room', val);
-      copyTextFallback(url.toString(), '가족 초대 링크를 복사했어요');
-    }
-
+    function copyRoomCode() { const val = (document.getElementById('roomCodeInput').value || coupleRoomCode || '').trim().toUpperCase(); copyTextFallback(val, `공유 코드(${val})를 복사했어요`); }
+    function copyInviteLink() { const val = (document.getElementById('roomCodeInput').value || coupleRoomCode || '').trim().toUpperCase(); const url = new URL(window.location.href); url.searchParams.set('room', val); copyTextFallback(url.toString(), '가족 초대 링크를 복사했어요'); }
     function saveAndConnectFirebaseConfig() {
       const raw = (document.getElementById('firebaseConfigInput').value || '').trim();
-      if (!raw) {
-        showToast('Firebase 설정 JSON을 입력해 주세요');
-        return;
-      }
-      try {
-        JSON.parse(raw);
-        localStorage.setItem(FB_CONFIG_KEY, raw);
-        closeSyncModal();
-        initCloudSync();
-      } catch (e) {
-        showToast('올바른 JSON 형식이 아니에요');
-      }
+      if (!raw) { showToast('Firebase 설정 JSON을 입력해 주세요'); return; }
+      try { JSON.parse(raw); localStorage.setItem(FB_CONFIG_KEY, raw); closeSyncModal(); initCloudSync(); } catch (e) { showToast('올바른 JSON 형식이 아니에요'); }
     }
-
     function clearFirebaseConfig() {
       localStorage.removeItem(FB_CONFIG_KEY);
-      if (document.getElementById('firebaseConfigInput')) {
-        document.getElementById('firebaseConfigInput').value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
-      }
+      document.getElementById('firebaseConfigInput').value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
       if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
-      db = null;
-      auth = null;
-      currentUser = null;
-      updateSyncUI('connecting', '기본 설정으로 재연결 중...');
-      showToast('기본 Firebase 설정으로 되돌렸어요');
-      initCloudSync();
+      db = null; auth = null; currentUser = null; updateSyncUI('connecting', '기본 설정으로 재연결 중...'); showToast('기본 Firebase 설정으로 되돌렸어요'); initCloudSync();
     }
-
     function resolveFirebaseConfig() {
       const saved = localStorage.getItem(FB_CONFIG_KEY);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed && typeof parsed.apiKey === 'string' && parsed.apiKey.trim()) {
-            return parsed;
-          }
-        } catch (e) {
-          localStorage.removeItem(FB_CONFIG_KEY);
-        }
-      }
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try { return JSON.parse(__firebase_config); } catch (e) { return DEFAULT_FIREBASE_CONFIG; }
-      }
+      if (saved) { try { const p = JSON.parse(saved); if (p && typeof p.apiKey === 'string' && p.apiKey.trim()) return p; } catch (e) { localStorage.removeItem(FB_CONFIG_KEY); } }
       return DEFAULT_FIREBASE_CONFIG;
     }
-
     function updateSyncUI(status, text) {
-      const el = document.getElementById('syncStatusText');
-      if (!el) return;
+      const el = document.getElementById('syncStatusText'); if (!el) return;
       el.textContent = text;
-      el.className = 'text-[11px] font-medium truncate ' + (
-        status === 'connected' ? 'text-emerald-600' :
-        status === 'error' ? 'text-amber-600' : 'text-slate-500 muted-text'
-      );
+      el.className = 'text-[11px] font-medium truncate ' + (status === 'connected' ? 'text-emerald-600' : status === 'error' ? 'text-amber-600' : 'text-slate-500 muted-text');
     }
-
     async function loadFirebaseSdk() {
       const [appMod, authMod, fsMod] = await Promise.all([
         import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
@@ -1919,213 +1529,99 @@
       ]);
       return { ...appMod, ...authMod, ...fsMod };
     }
-
     async function pushStateToCloud() {
       if (!db || !currentUser || !firebaseSdk) return;
       try {
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const roomRef = firebaseSdk.doc(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode);
-
-        // 1) 방 메타/설정 문서(큰 payload 대신 요약·설정만 저장)
-        const metaPayload = {
-          offDuty: !!state.offDuty,
-          batteries: state.batteries,
-          sender: state.sender,
-          target: state.target,
-          moodCategory: state.moodCategory,
-          warmthPoints: Number(state.warmthPoints || 0),
-          warmthTodayDate: state.warmthTodayDate,
-          warmthTodayPoints: Number(state.warmthTodayPoints || 0),
-          choreActor: state.choreActor,
-          childCount: Number(state.childCount || 2),
-          collapsedEconGroups: state.collapsedEconGroups || {},
-          zones: state.zones || [],
-          resetChecklist: state.resetChecklist || [],
-          economicItemsMeta: (state.economicItems || []).map(it => ({
-            id: it.id,
-            group: it.group,
-            label: it.label
-          })),
-          schemaVersion: 2,
-          updatedAt: Date.now()
-        };
-        await firebaseSdk.setDoc(roomRef, metaPayload, { merge: true });
-
-        // 2) 영수증(지출 항목별 문서) 동기화
+        await firebaseSdk.setDoc(roomRef, {
+          offDuty: !!state.offDuty, batteries: state.batteries, sender: state.sender, target: state.target, moodCategory: state.moodCategory,
+          warmthPoints: Number(state.warmthPoints || 0), warmthTodayDate: state.warmthTodayDate, warmthTodayPoints: Number(state.warmthTodayPoints || 0),
+          choreActor: state.choreActor, childCount: Number(state.childCount || 2), collapsedEconGroups: state.collapsedEconGroups || {},
+          zones: state.zones || [], resetChecklist: state.resetChecklist || [], schemaVersion: 2, updatedAt: Date.now()
+        }, { merge: true });
         const expensesCol = firebaseSdk.collection(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode, 'expenses');
         for (const item of (state.economicItems || [])) {
-          const expRef = firebaseSdk.doc(expensesCol, item.id);
-          await firebaseSdk.setDoc(expRef, {
-            id: item.id,
-            group: item.group || 'fixed',
-            label: item.label || '',
-            entries: Array.isArray(item.entries) ? item.entries : [],
-            amount: (item.entries || []).reduce((s, e) => s + Number(e.amount || 0), 0),
-            updatedAt: Date.now()
+          await firebaseSdk.setDoc(firebaseSdk.doc(expensesCol, item.id), {
+            id: item.id, group: item.group || 'fixed', label: item.label || '', entries: Array.isArray(item.entries) ? item.entries : [],
+            amount: (item.entries || []).reduce((s, e) => s + Number(e.amount || 0), 0), updatedAt: Date.now()
           }, { merge: true });
         }
-
-        // 3) 메시지·가사·퀘스트 컬렉션 동기화 (최근 항목 기준 문서화)
         const msgCol = firebaseSdk.collection(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode, 'messages');
-        for (const m of (state.messages || []).slice(-100)) {
-          await firebaseSdk.setDoc(firebaseSdk.doc(msgCol, m.id), { ...m, updatedAt: Date.now() }, { merge: true });
-        }
-
+        for (const m of (state.messages || []).slice(-100)) await firebaseSdk.setDoc(firebaseSdk.doc(msgCol, m.id), { ...m, updatedAt: Date.now() }, { merge: true });
         const choreCol = firebaseSdk.collection(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode, 'chores');
-        for (const c of (state.chores || []).slice(-200)) {
-          await firebaseSdk.setDoc(firebaseSdk.doc(choreCol, c.id), { ...c, updatedAt: Date.now() }, { merge: true });
-        }
-
+        for (const c of (state.chores || []).slice(-200)) await firebaseSdk.setDoc(firebaseSdk.doc(choreCol, c.id), { ...c, updatedAt: Date.now() }, { merge: true });
         const questCol = firebaseSdk.collection(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode, 'quests');
-        for (const q of (state.quests || []).slice(-100)) {
-          await firebaseSdk.setDoc(firebaseSdk.doc(questCol, q.id), { ...q, updatedAt: Date.now() }, { merge: true });
-        }
-      } catch (e) {
-        console.warn('Cloud push failed:', e);
-      }
+        for (const q of (state.quests || []).slice(-100)) await firebaseSdk.setDoc(firebaseSdk.doc(questCol, q.id), { ...q, updatedAt: Date.now() }, { merge: true });
+      } catch (e) {}
     }
-
     function subscribeToRoom(roomCode) {
       if (!db || !currentUser || !firebaseSdk) return;
       if (unsubscribeRoom) unsubscribeRoom();
       const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
       const roomRef = firebaseSdk.doc(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', roomCode);
-
-      // 하위 컬렉션 실시간 구독 해제 핸들 관리
       const unsubs = [];
       const attachSubCol = (colName, applyFn) => {
         const colRef = firebaseSdk.collection(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', roomCode, colName);
-        const u = firebaseSdk.onSnapshot(colRef, (snap) => {
-          const rows = [];
-          snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
-          try {
-            isApplyingRemote = true;
-            applyFn(rows);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            renderAll();
-          } finally {
-            isApplyingRemote = false;
-          }
-        }, (err) => console.warn(`${colName} snapshot error:`, err));
-        unsubs.push(u);
+        unsubs.push(firebaseSdk.onSnapshot(colRef, (snap) => {
+          const rows = []; snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+          try { isApplyingRemote = true; applyFn(rows); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); } finally { isApplyingRemote = false; }
+        }));
       };
-
-      const roomUnsub = firebaseSdk.onSnapshot(roomRef, (snap) => {
+      unsubs.push(firebaseSdk.onSnapshot(roomRef, (snap) => {
         updateSyncUI('connected', `실시간 동기화 중 (${roomCode})`);
         if (!snap.exists()) return;
-        const data = snap.data();
-        if (!data) return;
+        const data = snap.data(); if (!data) return;
         try {
           isApplyingRemote = true;
-          // 기존 v1 payload 문서가 남아 있으면 1회 마이그레이션
           if (data.payload && data.schemaVersion !== 2) {
-            const legacy = JSON.parse(data.payload);
-            state = { ...clone(DEFAULT_STATE), ...legacy };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            renderAll();
-            isApplyingRemote = false;
-            pushStateToCloud();
-            return;
+            state = { ...clone(DEFAULT_STATE), ...JSON.parse(data.payload) };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); isApplyingRemote = false; pushStateToCloud(); return;
           }
+          if (data.members) { roomMembers = data.members; notifyNewlyJoinedMembers(roomMembers); }
           state = {
-            ...state,
-            offDuty: data.offDuty ?? state.offDuty,
-            batteries: data.batteries ? { ...state.batteries, ...data.batteries } : state.batteries,
-            sender: data.sender ?? state.sender,
-            target: data.target ?? state.target,
-            moodCategory: data.moodCategory ?? state.moodCategory,
-            warmthPoints: data.warmthPoints ?? state.warmthPoints,
-            warmthTodayDate: data.warmthTodayDate ?? state.warmthTodayDate,
-            warmthTodayPoints: data.warmthTodayPoints ?? state.warmthTodayPoints,
-            choreActor: data.choreActor ?? state.choreActor,
-            childCount: data.childCount ?? state.childCount,
-            collapsedEconGroups: data.collapsedEconGroups ?? state.collapsedEconGroups,
-            zones: Array.isArray(data.zones) ? data.zones : state.zones,
-            resetChecklist: Array.isArray(data.resetChecklist) ? data.resetChecklist : state.resetChecklist
+            ...state, offDuty: data.offDuty ?? state.offDuty, batteries: data.batteries ? { ...state.batteries, ...data.batteries } : state.batteries,
+            sender: data.sender ?? state.sender, target: data.target ?? state.target, moodCategory: data.moodCategory ?? state.moodCategory,
+            warmthPoints: data.warmthPoints ?? state.warmthPoints, warmthTodayDate: data.warmthTodayDate ?? state.warmthTodayDate,
+            warmthTodayPoints: data.warmthTodayPoints ?? state.warmthTodayPoints, choreActor: data.choreActor ?? state.choreActor,
+            childCount: data.childCount ?? state.childCount, collapsedEconGroups: data.collapsedEconGroups ?? state.collapsedEconGroups,
+            zones: Array.isArray(data.zones) ? data.zones : state.zones, resetChecklist: Array.isArray(data.resetChecklist) ? data.resetChecklist : state.resetChecklist
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          renderAll();
-        } catch (e) {
-          console.warn('Remote parse error:', e);
-        } finally {
-          isApplyingRemote = false;
-        }
-      }, (err) => {
-        console.warn('Snapshot error:', err);
-        const code = err && err.code ? ` (${err.code})` : '';
-        updateSyncUI('error', `동기화 오류${code} · 로컬 모드`);
-      });
-      unsubs.push(roomUnsub);
-
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll();
+        } catch (e) {} finally { isApplyingRemote = false; }
+      }, (err) => { updateSyncUI('error', `동기화 오류${err && err.code ? ` (${err.code})` : ''} · 로컬 모드`); }));
       attachSubCol('expenses', (rows) => {
         if (!rows.length) return;
         const map = new Map((state.economicItems || []).map(it => [it.id, it]));
-        rows.forEach(r => {
-          const prev = map.get(r.id) || {};
-          map.set(r.id, {
-            id: r.id,
-            group: r.group || prev.group || 'fixed',
-            label: r.label || prev.label || r.id,
-            entries: Array.isArray(r.entries) ? r.entries : [],
-            amount: Number(r.amount || 0)
-          });
-        });
+        rows.forEach(r => { const prev = map.get(r.id) || {}; map.set(r.id, { id: r.id, group: r.group || prev.group || 'fixed', label: r.label || prev.label || r.id, entries: Array.isArray(r.entries) ? r.entries : [], amount: Number(r.amount || 0) }); });
         state.economicItems = Array.from(map.values());
       });
-
-      attachSubCol('messages', (rows) => {
-        if (!rows.length) return;
-        state.messages = rows.sort((a, b) => (a.id > b.id ? 1 : -1));
-      });
-
-      attachSubCol('chores', (rows) => {
-        if (!rows.length) return;
-        state.chores = rows.sort((a, b) => (b.id > a.id ? 1 : -1));
-      });
-
-      attachSubCol('quests', (rows) => {
-        if (!rows.length) return;
-        state.quests = rows.sort((a, b) => (b.id > a.id ? 1 : -1));
-      });
-
+      attachSubCol('messages', (rows) => { if (rows.length) state.messages = rows.sort((a, b) => (a.id > b.id ? 1 : -1)); });
+      attachSubCol('chores', (rows) => { if (rows.length) state.chores = rows.sort((a, b) => (b.id > a.id ? 1 : -1)); });
+      attachSubCol('quests', (rows) => { if (rows.length) state.quests = rows.sort((a, b) => (b.id > a.id ? 1 : -1)); });
       unsubscribeRoom = () => unsubs.forEach(fn => { try { fn(); } catch (_) {} });
     }
-
     async function initCloudSync() {
       const config = resolveFirebaseConfig();
-      if (!config) {
-        updateSyncUI('idle', '로컬 저장 모드');
-        return;
-      }
+      if (!config) { updateSyncUI('idle', '로컬 저장 모드'); return; }
       updateSyncUI('connecting', '실시간 동기화 연결 중...');
       try {
         firebaseSdk = await loadFirebaseSdk();
-        const app = (firebaseSdk.getApps && firebaseSdk.getApps().length)
-          ? firebaseSdk.getApp()
-          : firebaseSdk.initializeApp(config);
-        db = firebaseSdk.getFirestore(app);
-        auth = firebaseSdk.getAuth(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await firebaseSdk.signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await firebaseSdk.signInAnonymously(auth);
-          currentUser = cred.user;
-        }
+        const app = (firebaseSdk.getApps && firebaseSdk.getApps().length) ? firebaseSdk.getApp() : firebaseSdk.initializeApp(config);
+        db = firebaseSdk.getFirestore(app); auth = firebaseSdk.getAuth(app);
+        const cred = await firebaseSdk.signInAnonymously(auth);
+        currentUser = cred.user;
         if (!currentUser) return;
         subscribeToRoom(coupleRoomCode);
+        await upsertMemberPresence();
       } catch (err) {
-        console.warn('Cloud sync init failed:', err);
-        const rawCode = (err && (err.code || err.message)) ? String(err.code || err.message) : '';
-        const shortCode = rawCode.split('\n')[0].slice(0, 42);
-        updateSyncUI('error', `연결 실패${shortCode ? ` (${shortCode})` : ''} · 로컬 모드`);
+        updateSyncUI('error', '로컬 저장 모드');
       }
     }
 
-    // ==================== 전체 렌더링 & 초기화 ====================
     function renderAll() {
       applyOffDutyTheme();
+      renderConnectedMembersUI();
       renderBattery();
       renderResetChecklist();
       updateTimerUI();
@@ -2137,18 +1633,13 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
+      openWelcomeMemberModal(false);
       initCloudSync();
     });
-
-    // 모바일 네트워크 전환(LTE/Wi-Fi) 후 복구 시 자동 재연결 시도
     window.addEventListener('online', () => {
       showToast('네트워크가 연결되어 동기화를 재개합니다');
-      if (!db || !currentUser) {
-        initCloudSync();
-      } else {
-        subscribeToRoom(coupleRoomCode);
-        pushStateToCloud();
-      }
+      if (!db || !currentUser) initCloudSync();
+      else { subscribeToRoom(coupleRoomCode); pushStateToCloud(); }
     });
   </script>
 </body>
