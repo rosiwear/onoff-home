@@ -325,7 +325,7 @@
         <div class="rounded-3xl p-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-md space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-slate-300">영수증 총 지출 (선택 필터 기준)</span>
-            <span id="receiptDateBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-slate-100">전체 날짜</span>
+            <span id="receiptDateBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-slate-100">전체 기간</span>
           </div>
           <div class="flex items-end justify-between gap-2">
             <div>
@@ -339,14 +339,23 @@
           </div>
         </div>
 
-        <!-- 날짜별 필터 & 자녀 수 설정 -->
+        <!-- 월별 / 날짜별 필터 & 자녀 수 설정 -->
         <div class="card-surface bg-white rounded-3xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <label for="receiptDateFilter" class="text-xs font-extrabold text-slate-700 shrink-0">📅 날짜별 보기</label>
-            <select id="receiptDateFilter" onchange="setReceiptDateFilter(this.value)"
-              class="flex-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900">
-              <option value="all">전체 날짜</option>
-            </select>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-1">
+              <label for="receiptMonthFilter" class="text-[11px] font-extrabold text-slate-700">🗓️ 월별 집계</label>
+              <select id="receiptMonthFilter" onchange="setReceiptMonthFilter(this.value)"
+                class="w-full px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                <option value="all">전체 월</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="receiptDateFilter" class="text-[11px] font-extrabold text-slate-700">📅 날짜별 보기</label>
+              <select id="receiptDateFilter" onchange="setReceiptDateFilter(this.value)"
+                class="w-full px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                <option value="all">전체 날짜</option>
+              </select>
+            </div>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
             <span class="text-xs font-bold text-slate-600">자녀 수 관리</span>
@@ -522,6 +531,30 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: 지출 내역 수정 ==================== -->
+  <div id="editExpenseModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center z-[110] p-4">
+    <div class="bg-white text-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">지출 내역 수정</h3>
+        <button type="button" onclick="closeEditExpenseModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="editExpenseDateInput" type="date"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200" />
+        <input id="editExpenseAmountInput" type="number" inputmode="numeric" placeholder="금액(원)"
+          class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200" />
+      </div>
+      <input id="editExpenseMemoInput" type="text" placeholder="내역 (예: 이마트 장보기)"
+        class="w-full px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-200" />
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="saveEditedExpenseEntry()"
+          class="flex-1 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-white hover:bg-slate-800">수정 저장</button>
+        <button type="button" onclick="closeEditExpenseModal()"
+          class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">취소</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: 제휴샵 · 쿠폰함 ==================== -->
   <div id="couponModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center z-[100] p-4">
     <div class="bg-white text-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3">
@@ -555,7 +588,12 @@
         <label class="text-[11px] font-bold text-slate-600">가족 공유 코드</label>
         <div class="flex gap-2">
           <input id="roomCodeInput" type="text" class="flex-1 px-3 py-2 rounded-xl text-xs font-mono font-bold bg-slate-50 border border-slate-200" />
-          <button type="button" onclick="saveRoomCode()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">적용</button>
+          <button type="button" onclick="copyRoomCode()" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">복사</button>
+          <button type="button" onclick="saveRoomCode()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0">적용</button>
+        </div>
+        <div class="flex items-center justify-between pt-0.5">
+          <span class="text-[10px] text-slate-400">같은 코드를 쓰면 부부 간 실시간 동기화됩니다.</span>
+          <button type="button" onclick="copyInviteLink()" class="text-[10px] font-extrabold text-indigo-600 hover:text-indigo-700">초대 링크 복사</button>
         </div>
       </div>
 
@@ -640,6 +678,7 @@
       warmthTodayPoints: 0,
       choreActor: '남편',
       childCount: 2,
+      receiptMonthFilter: 'all',
       receiptDateFilter: 'all',
       collapsedEconGroups: {},
       zones: [
@@ -694,10 +733,30 @@
     }
 
     let state = loadState();
-    let coupleRoomCode = localStorage.getItem(ROOM_KEY) || createDefaultRoomCode();
-    localStorage.setItem(ROOM_KEY, coupleRoomCode);
+
+    // URL 쿼리(?room=HOME-XXXX-XXXX)로 전달된 가족 공유 코드가 있으면 우선 적용
+    function resolveInitialRoomCode() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const queryRoom = (params.get('room') || '').trim().toUpperCase();
+        if (queryRoom && /^[A-Z0-9-]{4,32}$/.test(queryRoom)) {
+          localStorage.setItem(ROOM_KEY, queryRoom);
+          return queryRoom;
+        }
+      } catch (e) {
+        console.warn('URL room parse skipped', e);
+      }
+      const saved = (localStorage.getItem(ROOM_KEY) || '').trim().toUpperCase();
+      if (saved) return saved;
+      const generated = createDefaultRoomCode();
+      localStorage.setItem(ROOM_KEY, generated);
+      return generated;
+    }
+
+    let coupleRoomCode = resolveInitialRoomCode();
 
     let activeExpenseItemId = null;
+    let editingExpenseEntryId = null;
     let timerSeconds = 600;
     let timerInterval = null;
     let toastTimeout = null;
@@ -1119,19 +1178,53 @@
       return Array.from(set).sort().reverse();
     }
 
+    function getAllReceiptMonths() {
+      const set = new Set();
+      state.economicItems.forEach(item => {
+        (item.entries || []).forEach(e => {
+          if (e.date && /^\d{4}-\d{2}/.test(e.date)) {
+            set.add(e.date.slice(0, 7));
+          }
+        });
+      });
+      return Array.from(set).sort().reverse();
+    }
+
+    function matchesReceiptFilter(entryDate) {
+      const monthFilter = state.receiptMonthFilter || 'all';
+      const dateFilter = state.receiptDateFilter || 'all';
+      if (dateFilter !== 'all') return entryDate === dateFilter;
+      if (monthFilter !== 'all') return !!(entryDate && entryDate.startsWith(monthFilter));
+      return true;
+    }
+
     function getItemTotalForFilter(item) {
-      const filterDate = state.receiptDateFilter || 'all';
+      const monthFilter = state.receiptMonthFilter || 'all';
+      const dateFilter = state.receiptDateFilter || 'all';
       const entries = item.entries || [];
       if (entries.length > 0) {
         return entries
-          .filter(e => filterDate === 'all' || e.date === filterDate)
+          .filter(e => matchesReceiptFilter(e.date))
           .reduce((sum, e) => sum + Number(e.amount || 0), 0);
       }
-      return filterDate === 'all' ? Number(item.amount || 0) : 0;
+      return (monthFilter === 'all' && dateFilter === 'all') ? Number(item.amount || 0) : 0;
+    }
+
+    function setReceiptMonthFilter(val) {
+      state.receiptMonthFilter = val;
+      // 월을 바꾸면 해당 월에 속하지 않는 날짜 필터는 초기화
+      if (val !== 'all' && state.receiptDateFilter !== 'all' && !state.receiptDateFilter.startsWith(val)) {
+        state.receiptDateFilter = 'all';
+      }
+      renderReceipt();
+      saveState();
     }
 
     function setReceiptDateFilter(val) {
       state.receiptDateFilter = val;
+      if (val !== 'all' && /^\d{4}-\d{2}/.test(val)) {
+        state.receiptMonthFilter = val.slice(0, 7);
+      }
       renderReceipt();
       saveState();
     }
@@ -1179,9 +1272,20 @@
     function renderReceipt() {
       document.getElementById('childCountLabel').textContent = `${state.childCount}명`;
 
-      // 날짜 필터 옵션 갱신
+      // 월별 & 날짜별 필터 옵션 갱신
+      const monthSelect = document.getElementById('receiptMonthFilter');
+      const months = getAllReceiptMonths();
+      const currentMonth = state.receiptMonthFilter || 'all';
+      monthSelect.innerHTML = `<option value="all">전체 월</option>` +
+        months.map(m => `<option value="${m}">${m}</option>`).join('');
+      monthSelect.value = months.includes(currentMonth) ? currentMonth : 'all';
+      state.receiptMonthFilter = monthSelect.value;
+
       const dateSelect = document.getElementById('receiptDateFilter');
-      const dates = getAllReceiptDates();
+      const allDates = getAllReceiptDates();
+      const dates = state.receiptMonthFilter === 'all'
+        ? allDates
+        : allDates.filter(d => d.startsWith(state.receiptMonthFilter));
       const currentFilter = state.receiptDateFilter || 'all';
       dateSelect.innerHTML = `<option value="all">전체 날짜</option>` +
         dates.map(d => `<option value="${d}">${d}</option>`).join('');
@@ -1189,17 +1293,19 @@
       state.receiptDateFilter = dateSelect.value;
 
       document.getElementById('receiptDateBadge').textContent =
-        state.receiptDateFilter === 'all' ? '전체 날짜' : state.receiptDateFilter;
+        state.receiptDateFilter !== 'all'
+          ? state.receiptDateFilter
+          : (state.receiptMonthFilter !== 'all' ? `${state.receiptMonthFilter} 집계` : '전체 기간');
 
-      // 그룹 묶기
       const groups = new Map();
       groups.set('fixed', []);
-      for (let i = 1; i <= state.childCount; i++) {
+      for (let i = 1; i <= (state.childCount || 0); i++) {
         groups.set(`child_${i}`, []);
       }
       state.economicItems.forEach(item => {
-        if (!groups.has(item.group)) groups.set(item.group, []);
-        groups.get(item.group).push(item);
+        const groupKey = item.group || 'fixed';
+        if (!groups.has(groupKey)) groups.set(groupKey, []);
+        groups.get(groupKey).push(item);
       });
 
       let grandTotal = 0;
@@ -1237,9 +1343,7 @@
         if (!isCollapsed) {
           bodyHtml = `<div class="divide-y divide-slate-100">` + items.map(item => {
             const total = getItemTotalForFilter(item);
-            const filteredEntries = (item.entries || []).filter(
-              e => state.receiptDateFilter === 'all' || e.date === state.receiptDateFilter
-            );
+            const filteredEntries = (item.entries || []).filter(e => matchesReceiptFilter(e.date));
             const entryPreview = filteredEntries.slice(0, 3).map(e => `
               <div class="flex items-center justify-between text-[11px] text-slate-500 pl-2">
                 <span class="truncate">${e.date || ''} · ${e.memo || '내역'}</span>
@@ -1280,7 +1384,15 @@
 
       document.getElementById('economicList').innerHTML = htmlParts.join('');
       document.getElementById('monthlyTotalText').textContent = formatWon(grandTotal);
-      document.getElementById('dailyAverageText').textContent = `일 평균 약 ${formatWon(Math.round(grandTotal / 30))}`;
+
+      let daysForAvg = 30;
+      if (state.receiptDateFilter !== 'all') {
+        daysForAvg = 1;
+      } else if (state.receiptMonthFilter !== 'all') {
+        const [y, m] = state.receiptMonthFilter.split('-').map(Number);
+        if (y && m) daysForAvg = new Date(y, m, 0).getDate();
+      }
+      document.getElementById('dailyAverageText').textContent = `일 평균 약 ${formatWon(Math.round(grandTotal / daysForAvg))}`;
 
       renderChoreActorUI();
     }
@@ -1293,7 +1405,9 @@
 
       document.getElementById('expenseModalTitle').textContent = item.label;
       document.getElementById('expenseDateInput').value =
-        state.receiptDateFilter !== 'all' ? state.receiptDateFilter : getTodayStr();
+        state.receiptDateFilter !== 'all'
+          ? state.receiptDateFilter
+          : (state.receiptMonthFilter !== 'all' ? `${state.receiptMonthFilter}-01` : getTodayStr());
       document.getElementById('expenseMemoInput').value = '';
       document.getElementById('expenseAmountInput').value = '';
       document.getElementById('ocrStatusText').classList.add('hidden');
@@ -1345,12 +1459,62 @@
             <p class="text-xs font-bold text-slate-800 truncate">${e.memo || '지출'}</p>
             <p class="text-[10px] text-slate-500">${e.date || ''}</p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0">
             <span class="text-xs font-extrabold text-slate-900">${formatWon(e.amount)}</span>
+            <button type="button" onclick="openEditExpenseModal('${e.id}')" class="text-[11px] font-bold text-indigo-600 px-1.5 py-0.5 rounded-lg hover:bg-indigo-50">수정</button>
             <button type="button" onclick="deleteExpenseEntry('${e.id}')" class="text-[11px] font-bold text-rose-500 px-1.5 py-0.5 rounded-lg hover:bg-rose-50">삭제</button>
           </div>
         </div>
       `).join('');
+    }
+
+    function openEditExpenseModal(entryId) {
+      const item = state.economicItems.find(it => it.id === activeExpenseItemId);
+      if (!item || !Array.isArray(item.entries)) return;
+      const entry = item.entries.find(e => e.id === entryId);
+      if (!entry) return;
+
+      editingExpenseEntryId = entryId;
+      document.getElementById('editExpenseDateInput').value = entry.date || getTodayStr();
+      document.getElementById('editExpenseMemoInput').value = entry.memo || '';
+      document.getElementById('editExpenseAmountInput').value = Number(entry.amount || 0);
+
+      const modal = document.getElementById('editExpenseModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditExpenseModal() {
+      const modal = document.getElementById('editExpenseModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingExpenseEntryId = null;
+    }
+
+    function saveEditedExpenseEntry() {
+      const item = state.economicItems.find(it => it.id === activeExpenseItemId);
+      if (!item || !Array.isArray(item.entries) || !editingExpenseEntryId) return;
+      const entry = item.entries.find(e => e.id === editingExpenseEntryId);
+      if (!entry) return;
+
+      const date = document.getElementById('editExpenseDateInput').value || getTodayStr();
+      const memo = (document.getElementById('editExpenseMemoInput').value || '').trim() || '영수증 지출';
+      const amount = Number(document.getElementById('editExpenseAmountInput').value || 0);
+      if (!amount || amount <= 0) {
+        showToast('금액을 입력해 주세요');
+        return;
+      }
+
+      entry.date = date;
+      entry.memo = memo;
+      entry.amount = amount;
+      item.amount = item.entries.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      closeEditExpenseModal();
+      renderExpenseModalList();
+      renderReceipt();
+      saveState();
+      showToast('지출 내역을 수정했어요');
     }
 
     function addExpenseEntry() {
@@ -1578,9 +1742,40 @@
       const q = state.quests.find(item => item.id === id);
       if (!q) return;
       q.done = !q.done;
+      const pts = Math.max(0, parseInt(q.points, 10) || 10);
+
+      if (q.done) {
+        const today = getTodayStr();
+        if (state.warmthTodayDate !== today) {
+          state.warmthTodayDate = today;
+          state.warmthTodayPoints = 0;
+        }
+        const remainDaily = Math.max(0, 50 - Number(state.warmthTodayPoints || 0));
+        const addWarmth = Math.min(pts, remainDaily);
+        if (addWarmth > 0) {
+          state.warmthTodayPoints = Number(state.warmthTodayPoints || 0) + addWarmth;
+          state.warmthPoints = Number(state.warmthPoints || 0) + addWarmth;
+          q.warmthGranted = addWarmth;
+          showToast(`+${pts}P 획득! (온기 +${addWarmth}P 적립) 🎉`);
+        } else {
+          q.warmthGranted = 0;
+          showToast(`+${pts}P 획득! (오늘 온기 한도 50P 완료)`);
+        }
+      } else {
+        const granted = Math.max(0, Number(q.warmthGranted || 0));
+        if (granted > 0) {
+          state.warmthPoints = Math.max(0, Number(state.warmthPoints || 0) - granted);
+          if (state.warmthTodayDate === getTodayStr()) {
+            state.warmthTodayPoints = Math.max(0, Number(state.warmthTodayPoints || 0) - granted);
+          }
+          q.warmthGranted = 0;
+        }
+        showToast('퀘스트 완료를 취소했어요');
+      }
+
+      renderWarmthAndComfort();
       renderQuests();
       saveState();
-      if (q.done) showToast(`+${Number(q.points || 10)}P 획득! 🎉`);
     }
 
     function deleteQuest(id) {
@@ -1611,7 +1806,51 @@
       coupleRoomCode = val;
       localStorage.setItem(ROOM_KEY, coupleRoomCode);
       showToast(`공유 코드: ${coupleRoomCode}`);
-      if (db && currentUser) subscribeToRoom(coupleRoomCode);
+      if (db && currentUser) {
+        subscribeToRoom(coupleRoomCode);
+      } else {
+        initCloudSync();
+      }
+    }
+
+    function copyTextFallback(text, successMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(successMsg);
+          });
+          return;
+        }
+      } catch (e) {}
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg);
+    }
+
+    function copyRoomCode() {
+      const val = (document.getElementById('roomCodeInput').value || coupleRoomCode || '').trim().toUpperCase();
+      copyTextFallback(val, `공유 코드(${val})를 복사했어요`);
+    }
+
+    function copyInviteLink() {
+      const val = (document.getElementById('roomCodeInput').value || coupleRoomCode || '').trim().toUpperCase();
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', val);
+      copyTextFallback(url.toString(), '가족 초대 링크를 복사했어요');
     }
 
     function saveAndConnectFirebaseConfig() {
@@ -1632,8 +1871,13 @@
 
     function clearFirebaseConfig() {
       localStorage.removeItem(FB_CONFIG_KEY);
-      document.getElementById('firebaseConfigInput').value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      if (document.getElementById('firebaseConfigInput')) {
+        document.getElementById('firebaseConfigInput').value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      }
       if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+      db = null;
+      auth = null;
+      currentUser = null;
       updateSyncUI('connecting', '기본 설정으로 재연결 중...');
       showToast('기본 Firebase 설정으로 되돌렸어요');
       initCloudSync();
@@ -1680,8 +1924,62 @@
       if (!db || !currentUser || !firebaseSdk) return;
       try {
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const ref = firebaseSdk.doc(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode);
-        await firebaseSdk.setDoc(ref, { payload: JSON.stringify(state), updatedAt: Date.now() }, { merge: true });
+        const roomRef = firebaseSdk.doc(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode);
+
+        // 1) 방 메타/설정 문서(큰 payload 대신 요약·설정만 저장)
+        const metaPayload = {
+          offDuty: !!state.offDuty,
+          batteries: state.batteries,
+          sender: state.sender,
+          target: state.target,
+          moodCategory: state.moodCategory,
+          warmthPoints: Number(state.warmthPoints || 0),
+          warmthTodayDate: state.warmthTodayDate,
+          warmthTodayPoints: Number(state.warmthTodayPoints || 0),
+          choreActor: state.choreActor,
+          childCount: Number(state.childCount || 2),
+          collapsedEconGroups: state.collapsedEconGroups || {},
+          zones: state.zones || [],
+          resetChecklist: state.resetChecklist || [],
+          economicItemsMeta: (state.economicItems || []).map(it => ({
+            id: it.id,
+            group: it.group,
+            label: it.label
+          })),
+          schemaVersion: 2,
+          updatedAt: Date.now()
+        };
+        await firebaseSdk.setDoc(roomRef, metaPayload, { merge: true });
+
+        // 2) 영수증(지출 항목별 문서) 동기화
+        const expensesCol = firebaseSdk.collection(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode, 'expenses');
+        for (const item of (state.economicItems || [])) {
+          const expRef = firebaseSdk.doc(expensesCol, item.id);
+          await firebaseSdk.setDoc(expRef, {
+            id: item.id,
+            group: item.group || 'fixed',
+            label: item.label || '',
+            entries: Array.isArray(item.entries) ? item.entries : [],
+            amount: (item.entries || []).reduce((s, e) => s + Number(e.amount || 0), 0),
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+
+        // 3) 메시지·가사·퀘스트 컬렉션 동기화 (최근 항목 기준 문서화)
+        const msgCol = firebaseSdk.collection(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode, 'messages');
+        for (const m of (state.messages || []).slice(-100)) {
+          await firebaseSdk.setDoc(firebaseSdk.doc(msgCol, m.id), { ...m, updatedAt: Date.now() }, { merge: true });
+        }
+
+        const choreCol = firebaseSdk.collection(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode, 'chores');
+        for (const c of (state.chores || []).slice(-200)) {
+          await firebaseSdk.setDoc(firebaseSdk.doc(choreCol, c.id), { ...c, updatedAt: Date.now() }, { merge: true });
+        }
+
+        const questCol = firebaseSdk.collection(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode, 'quests');
+        for (const q of (state.quests || []).slice(-100)) {
+          await firebaseSdk.setDoc(firebaseSdk.doc(questCol, q.id), { ...q, updatedAt: Date.now() }, { merge: true });
+        }
       } catch (e) {
         console.warn('Cloud push failed:', e);
       }
@@ -1691,15 +1989,60 @@
       if (!db || !currentUser || !firebaseSdk) return;
       if (unsubscribeRoom) unsubscribeRoom();
       const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-      const ref = firebaseSdk.doc(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', roomCode);
-      unsubscribeRoom = firebaseSdk.onSnapshot(ref, (snap) => {
+      const roomRef = firebaseSdk.doc(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', roomCode);
+
+      // 하위 컬렉션 실시간 구독 해제 핸들 관리
+      const unsubs = [];
+      const attachSubCol = (colName, applyFn) => {
+        const colRef = firebaseSdk.collection(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', roomCode, colName);
+        const u = firebaseSdk.onSnapshot(colRef, (snap) => {
+          const rows = [];
+          snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+          try {
+            isApplyingRemote = true;
+            applyFn(rows);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          } finally {
+            isApplyingRemote = false;
+          }
+        }, (err) => console.warn(`${colName} snapshot error:`, err));
+        unsubs.push(u);
+      };
+
+      const roomUnsub = firebaseSdk.onSnapshot(roomRef, (snap) => {
         updateSyncUI('connected', `실시간 동기화 중 (${roomCode})`);
         if (!snap.exists()) return;
         const data = snap.data();
-        if (!data || !data.payload) return;
+        if (!data) return;
         try {
           isApplyingRemote = true;
-          state = { ...clone(DEFAULT_STATE), ...JSON.parse(data.payload) };
+          // 기존 v1 payload 문서가 남아 있으면 1회 마이그레이션
+          if (data.payload && data.schemaVersion !== 2) {
+            const legacy = JSON.parse(data.payload);
+            state = { ...clone(DEFAULT_STATE), ...legacy };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+            isApplyingRemote = false;
+            pushStateToCloud();
+            return;
+          }
+          state = {
+            ...state,
+            offDuty: data.offDuty ?? state.offDuty,
+            batteries: data.batteries ? { ...state.batteries, ...data.batteries } : state.batteries,
+            sender: data.sender ?? state.sender,
+            target: data.target ?? state.target,
+            moodCategory: data.moodCategory ?? state.moodCategory,
+            warmthPoints: data.warmthPoints ?? state.warmthPoints,
+            warmthTodayDate: data.warmthTodayDate ?? state.warmthTodayDate,
+            warmthTodayPoints: data.warmthTodayPoints ?? state.warmthTodayPoints,
+            choreActor: data.choreActor ?? state.choreActor,
+            childCount: data.childCount ?? state.childCount,
+            collapsedEconGroups: data.collapsedEconGroups ?? state.collapsedEconGroups,
+            zones: Array.isArray(data.zones) ? data.zones : state.zones,
+            resetChecklist: Array.isArray(data.resetChecklist) ? data.resetChecklist : state.resetChecklist
+          };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderAll();
         } catch (e) {
@@ -1712,6 +2055,40 @@
         const code = err && err.code ? ` (${err.code})` : '';
         updateSyncUI('error', `동기화 오류${code} · 로컬 모드`);
       });
+      unsubs.push(roomUnsub);
+
+      attachSubCol('expenses', (rows) => {
+        if (!rows.length) return;
+        const map = new Map((state.economicItems || []).map(it => [it.id, it]));
+        rows.forEach(r => {
+          const prev = map.get(r.id) || {};
+          map.set(r.id, {
+            id: r.id,
+            group: r.group || prev.group || 'fixed',
+            label: r.label || prev.label || r.id,
+            entries: Array.isArray(r.entries) ? r.entries : [],
+            amount: Number(r.amount || 0)
+          });
+        });
+        state.economicItems = Array.from(map.values());
+      });
+
+      attachSubCol('messages', (rows) => {
+        if (!rows.length) return;
+        state.messages = rows.sort((a, b) => (a.id > b.id ? 1 : -1));
+      });
+
+      attachSubCol('chores', (rows) => {
+        if (!rows.length) return;
+        state.chores = rows.sort((a, b) => (b.id > a.id ? 1 : -1));
+      });
+
+      attachSubCol('quests', (rows) => {
+        if (!rows.length) return;
+        state.quests = rows.sort((a, b) => (b.id > a.id ? 1 : -1));
+      });
+
+      unsubscribeRoom = () => unsubs.forEach(fn => { try { fn(); } catch (_) {} });
     }
 
     async function initCloudSync() {
@@ -1740,8 +2117,9 @@
         subscribeToRoom(coupleRoomCode);
       } catch (err) {
         console.warn('Cloud sync init failed:', err);
-        const code = err && err.code ? ` (${err.code})` : '';
-        updateSyncUI('error', `연결 실패${code} · 로컬 모드`);
+        const rawCode = (err && (err.code || err.message)) ? String(err.code || err.message) : '';
+        const shortCode = rawCode.split('\n')[0].slice(0, 42);
+        updateSyncUI('error', `연결 실패${shortCode ? ` (${shortCode})` : ''} · 로컬 모드`);
       }
     }
 
@@ -1760,6 +2138,17 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
       initCloudSync();
+    });
+
+    // 모바일 네트워크 전환(LTE/Wi-Fi) 후 복구 시 자동 재연결 시도
+    window.addEventListener('online', () => {
+      showToast('네트워크가 연결되어 동기화를 재개합니다');
+      if (!db || !currentUser) {
+        initCloudSync();
+      } else {
+        subscribeToRoom(coupleRoomCode);
+        pushStateToCloud();
+      }
     });
   </script>
 </body>
