@@ -581,7 +581,7 @@
     const ROOM_KEY = 'onoff_home_room_code';
     const FB_CONFIG_KEY = 'onoff_home_firebase_config';
     const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBSK410MLxNDV5Ams_oRqcwbyxrSkOXb1Y",
+      apiKey: "AIzaSyBSK410MlxNDV5Ams_oRqcwbyxrSkOXb1Y",
       authDomain: "onoffhome-f0cbb.firebaseapp.com",
       projectId: "onoffhome-f0cbb",
       storageBucket: "onoffhome-f0cbb.firebasestorage.app",
@@ -1632,16 +1632,24 @@
 
     function clearFirebaseConfig() {
       localStorage.removeItem(FB_CONFIG_KEY);
-      document.getElementById('firebaseConfigInput').value = '';
+      document.getElementById('firebaseConfigInput').value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
       if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
-      updateSyncUI('idle', '로컬 저장 모드');
-      showToast('클라우드 설정을 초기화했어요');
+      updateSyncUI('connecting', '기본 설정으로 재연결 중...');
+      showToast('기본 Firebase 설정으로 되돌렸어요');
+      initCloudSync();
     }
 
     function resolveFirebaseConfig() {
       const saved = localStorage.getItem(FB_CONFIG_KEY);
       if (saved) {
-        try { return JSON.parse(saved); } catch (e) { return DEFAULT_FIREBASE_CONFIG; }
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed.apiKey === 'string' && parsed.apiKey.trim()) {
+            return parsed;
+          }
+        } catch (e) {
+          localStorage.removeItem(FB_CONFIG_KEY);
+        }
       }
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         try { return JSON.parse(__firebase_config); } catch (e) { return DEFAULT_FIREBASE_CONFIG; }
