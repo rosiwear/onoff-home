@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>온오프 홈 — 우리 집 안부·가사·영수증</title>
+
+  <!-- Android / Mobile PWA Meta -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="온오프 홈" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tesseract.js (브라우저 내 영수증 OCR) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    .off-duty-mode {
+      background-color: #0b1120 !important;
+      color: #e2e8f0 !important;
+    }
+    .off-duty-mode .card-surface {
+      background-color: #162033 !important;
+      border-color: #24324a !important;
+      color: #f1f5f9 !important;
+    }
+    .off-duty-mode .muted-text {
+      color: #94a3b8 !important;
+    }
+    .off-duty-mode .bottom-nav {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+    }
+    .off-duty-mode .bg-white,
+    .off-duty-mode .bg-slate-50,
+    .off-duty-mode .bg-amber-50,
+    .off-duty-mode .bg-amber-50\/70,
+    .off-duty-mode .bg-rose-50\/70 {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+    .off-duty-mode .text-slate-900,
+    .off-duty-mode .text-slate-800,
+    .off-duty-mode .text-slate-700,
+    .off-duty-mode .text-slate-600 {
+      color: #e2e8f0 !important;
+    }
+    .off-duty-mode .text-slate-500,
+    .off-duty-mode .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    .off-duty-mode select,
+    .off-duty-mode input,
+    .off-duty-mode textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-dvh flex flex-col">
+
+  <!-- 앱 전체 컨테이너 -->
+  <div id="appRoot" class="w-full max-w-md mx-auto h-dvh flex flex-col bg-slate-50 shadow-xl relative overflow-hidden">
+
+    <!-- 상단 헤더 -->
+    <header class="shrink-0 px-4 pt-3 pb-2.5 bg-white/95 backdrop-blur border-b border-slate-200 card-surface z-20">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+            ON
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base font-extrabold tracking-tight leading-tight truncate">온오프 홈</h1>
+            <p id="syncStatusText" class="text-[11px] font-medium text-slate-500 muted-text truncate">로컬 저장 모드</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="toggleOffDuty()" id="offDutyBtn"
+            class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            🌙 오프
+          </button>
+          <button type="button" onclick="openSyncModal()"
+            class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+            ☁️ 연결
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 스크롤 가능한 메인 콘텐츠 영역 -->
+    <main class="flex-1 overflow-y-auto px-4 py-4 pb-24 space-y-4">
+
+      <!-- ==================== TAB 1: 홈 (배터리 & 리셋) ==================== -->
+      <section id="tab-home" class="tab-panel active space-y-4">
+
+        <!-- 오늘의 에너지 배터리 카드 -->
+        <div class="card-surface bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-extrabold">오늘의 에너지 배터리</h2>
+              <p class="text-xs text-slate-500 muted-text">말로 설명하기 힘들 때 숫자로 알려주세요</p>
+            </div>
+            <span id="batterySummaryBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              확인 중
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <!-- 남편 배터리 -->
+            <div class="rounded-2xl p-3 bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">남편</span>
+                <span id="husbandBatteryLabel" class="text-sm font-extrabold text-blue-600">70%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="husbandBatteryBar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 70%"></div>
+              </div>
+              <input id="husbandBatteryInput" type="range" min="0" max="100" step="5" value="70"
+                oninput="updateBattery('husband', this.value)"
+                class="w-full accent-blue-600 cursor-pointer" />
+              <div class="flex gap-1">
+                <button type="button" onclick="setBatteryQuick('husband', 20)" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-white border border-slate-200 hover:bg-rose-50 text-rose-600">방전</button>
+                <button type="button" onclick="setBatteryQuick('husband', 60)" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-white border border-slate-200 hover:bg-amber-50 text-amber-600">보통</button>
+                <button type="button" onclick="setBatteryQuick('husband', 90)" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-white border border-slate-200 hover:bg-emerald-50 text-emerald-600">충전</button>
+              </div>
+            </div>
+
+            <!-- 아내 배터리 -->
+            <div class="rounded-2xl p-3 bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">아내</span>
+                <span id="wifeBatteryLabel" class="text-sm font-extrabold text-rose-600">75%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="wifeBatteryBar" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: 75%"></div>
+              </div>
+              <input id="wifeBatteryInput" type="range" min="0" max="100" step="5" value="75"
+                oninput="updateBattery('wife', this.value)"
+                class="w-full accent-rose-600 cursor-pointer" />
+              <div class="flex gap-1">
+                <button type="button" onclick="setBatteryQuick('wife', 20)" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-white border border-slate-200 hover:bg-rose-50 text-rose-600">방전</button>
+                <button type="button" onclick="setBatteryQuick('wife', 60)" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-white border border-slate-200 hover:bg-amber-50 text-amber-600">보통</button>
+                <button type="button" onclick="setBatteryQuick('wife', 90)" class="flex-1 py-1 rounded-lg text-[10px] font-bold bg-white border border-slate-200 hover:bg-emerald-50 text-emerald-600">충전</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10분 리셋 타이머 & 체크리스트 -->
+        <div class="card-surface bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-extrabold">⏱️ 10분 집안 리셋</h2>
+              <p class="text-xs text-slate-500 muted-text">완벽하지 않아도 딱 10분만 함께 정리해요</p>
+            </div>
+            <span id="timerDisplay" class="text-xl font-black tabular-nums text-slate-900">10:00</span>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="toggleTimer()" id="timerToggleBtn"
+              class="flex-1 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-white hover:bg-slate-800 transition">
+              시작하기
+            </button>
+            <button type="button" onclick="resetTimer()"
+              class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              초기화
+            </button>
+          </div>
+
+          <div id="resetChecklist" class="space-y-1.5 pt-1"></div>
+        </div>
+
+        <!-- 구역별 상태 -->
+        <div class="card-surface bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <h2 class="text-sm font-extrabold">🏠 우리 집 구역 상태</h2>
+          <div id="zonesGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 가족 메시지 (우리 집 온기 & 원터치 위로) ==================== -->
+      <section id="tab-message" class="tab-panel space-y-4">
+
+        <!-- 우리 집 온기 (100일 다정 챌린지) -->
+        <div class="card-surface bg-white rounded-3xl p-4 border border-orange-100 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-xl shrink-0">
+                🔥
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-base font-extrabold text-slate-900 truncate">우리 집 온기</h2>
+                  <span id="warmthDDayBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 shrink-0">D-100</span>
+                </div>
+                <p class="text-[11px] text-slate-500 muted-text truncate">100일 다정 챌린지 · 5,000P 제휴 기프티콘</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="warmthTotalPoints" class="text-base font-black text-rose-500">30</span>
+              <span class="text-xs font-bold text-slate-500"> / 5,000P</span>
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 bg-amber-50 rounded-full overflow-hidden border border-amber-100">
+            <div id="warmthTotalBar" class="h-full bg-gradient-to-r from-rose-400 to-orange-400 rounded-full transition-all duration-300" style="width: 1%"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] gap-2">
+            <span id="warmthRemainText" class="text-slate-600 muted-text">남은 기간 약 D-100일 (하루 최대 50P)</span>
+            <button type="button" onclick="openCouponModal()"
+              class="font-extrabold text-orange-600 hover:text-orange-700 shrink-0">
+              제휴샵·쿠폰함
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-amber-50/70 border border-amber-100 p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700 flex items-center gap-1.5">📅 오늘 적립</span>
+              <span><strong id="warmthTodayPoints" class="text-orange-600">0</strong> <span class="text-slate-500">/ 50P (최대)</span></span>
+            </div>
+            <div class="w-full h-2 bg-white rounded-full overflow-hidden">
+              <div id="warmthTodayBar" class="h-full bg-orange-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 원터치 위로·감정 메시지 보내기 -->
+        <div class="card-surface bg-white rounded-3xl p-4 border border-orange-100 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-sm font-extrabold text-slate-900">원터치 위로·감정 메시지 보내기</h2>
+              <p class="text-[11px] text-slate-500 muted-text mt-0.5">상대가 "고마워"를 누르면 포인트와 배터리가 차올라요</p>
+            </div>
+            <select id="moodTargetSelect" onchange="setMoodTarget(this.value)"
+              class="px-3 py-1.5 rounded-2xl text-xs font-bold bg-amber-50 text-slate-800 border border-amber-200 shrink-0 focus:outline-none">
+            </select>
+          </div>
+
+          <!-- 보내는 이 선택 -->
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <span class="font-bold text-slate-500 mr-1">보내는 이:</span>
+            <button type="button" id="senderHusbandBtn" onclick="setComfortSender('남편')"
+              class="px-3 py-1 rounded-xl font-bold border transition">남편</button>
+            <button type="button" id="senderWifeBtn" onclick="setComfortSender('아내')"
+              class="px-3 py-1 rounded-xl font-bold border transition">아내</button>
+          </div>
+
+          <!-- 감정 카테고리 탭 -->
+          <div id="moodCategoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+          <!-- 추천 메시지 버튼 (2열) -->
+          <div id="moodPresetGrid" class="grid grid-cols-2 gap-2"></div>
+
+          <!-- 입력창 + 이모티콘 버튼 + 전송 -->
+          <div class="space-y-2 pt-1">
+            <div id="emojiPaletteRow" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button type="button" onclick="appendEmojiToMessage('❤️')" class="px-2.5 py-1 rounded-xl bg-slate-100 text-sm shrink-0">❤️</button>
+              <button type="button" onclick="appendEmojiToMessage('😊')" class="px-2.5 py-1 rounded-xl bg-slate-100 text-sm shrink-0">😊</button>
+              <button type="button" onclick="appendEmojiToMessage('🙏')" class="px-2.5 py-1 rounded-xl bg-slate-100 text-sm shrink-0">🙏</button>
+              <button type="button" onclick="appendEmojiToMessage('👍')" class="px-2.5 py-1 rounded-xl bg-slate-100 text-sm shrink-0">👍</button>
+              <button type="button" onclick="appendEmojiToMessage('☕')" class="px-2.5 py-1 rounded-xl bg-slate-100 text-sm shrink-0">☕</button>
+              <button type="button" onclick="appendEmojiToMessage('🍀')" class="px-2.5 py-1 rounded-xl bg-slate-100 text-sm shrink-0">🍀</button>
+              <button type="button" onclick="appendEmojiToMessage('😴')" class="px-2.5 py-1 rounded-xl bg-slate-100 text-sm shrink-0">😴</button>
+              <button type="button" onclick="appendEmojiToMessage('💪')" class="px-2.5 py-1 rounded-xl bg-slate-100 text-sm shrink-0">💪</button>
+            </div>
+            <div class="flex gap-2 items-center">
+              <div class="flex-1 flex items-center bg-amber-50/70 border border-amber-200 rounded-2xl px-3 py-1.5 gap-1.5">
+                <input id="customFamilyMessageInput" type="text" placeholder="가족에게 직접 한 줄 보내기..."
+                  onkeydown="if(event.key==='Enter') sendCustomFamilyMessage()"
+                  class="flex-1 bg-transparent text-xs py-1 focus:outline-none text-slate-800 placeholder:text-slate-400" />
+                <button type="button" onclick="toggleEmojiPalette()" class="text-base text-slate-500 hover:text-slate-800 px-1" title="이모티콘">
+                  ☺
+                </button>
+              </div>
+              <button type="button" onclick="sendCustomFamilyMessage()"
+                class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-orange-500 text-white hover:bg-orange-600 shrink-0 shadow-sm">
+                전송
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 최근 대화 & 고마워 포인트 적립 -->
+        <div class="card-surface bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-700">최근 대화</h3>
+            <span id="messageCountBadge" class="text-[11px] font-bold text-slate-400">0개</span>
+          </div>
+          <div id="familyMessagesList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: 영수증 (가사 & 생활비/교육비) ==================== -->
+      <section id="tab-receipt" class="tab-panel space-y-4">
+
+        <!-- 월 총 부담액 & 일 평균 요약 카드 -->
+        <div class="rounded-3xl p-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-md space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-300">영수증 총 지출 (선택 필터 기준)</span>
+            <span id="receiptDateBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-slate-100">전체 날짜</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <p id="monthlyTotalText" class="text-2xl font-black tracking-tight">0원</p>
+              <p id="dailyAverageText" class="text-[11px] text-slate-300">일 평균 약 0원</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] text-slate-400">오늘 가사 기록</p>
+              <p id="choreTotalBadge" class="text-sm font-extrabold text-emerald-300">0건</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 날짜별 필터 & 자녀 수 설정 -->
+        <div class="card-surface bg-white rounded-3xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="receiptDateFilter" class="text-xs font-extrabold text-slate-700 shrink-0">📅 날짜별 보기</label>
+            <select id="receiptDateFilter" onchange="setReceiptDateFilter(this.value)"
+              class="flex-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900">
+              <option value="all">전체 날짜</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+            <span class="text-xs font-bold text-slate-600">자녀 수 관리</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="removeChildGroup()"
+                class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">- 자녀</button>
+              <span id="childCountLabel" class="text-xs font-extrabold text-slate-800 px-1.5">2명</span>
+              <button type="button" onclick="addChildSlot()"
+                class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">+ 자녀</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 지출 목록 (고정비 / 자녀별 아코디언 + Add 버튼) -->
+        <div id="economicList" class="space-y-3"></div>
+
+        <!-- 가사 기록 (담당자 선택 + 원터치) -->
+        <div class="card-surface bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold">🧹 오늘의 가사 기록</h3>
+            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl">
+              <button type="button" id="choreActorHusbandBtn" onclick="setChoreActor('남편')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">남편</button>
+              <button type="button" id="choreActorWifeBtn" onclick="setChoreActor('아내')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">아내</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="logChore('설거지')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">🍽️ 설거지</button>
+            <button type="button" onclick="logChore('빨래')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">🧺 빨래</button>
+            <button type="button" onclick="logChore('청소기')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">🧹 청소기</button>
+            <button type="button" onclick="logChore('분리수거')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">♻️ 분리수거</button>
+            <button type="button" onclick="logChore('요리')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">🍳 요리</button>
+            <button type="button" onclick="logChore('등하원·픽업')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">🚗 픽업</button>
+          </div>
+          <div id="choreSummaryBox" class="pt-2 border-t border-slate-100 text-[11px] text-slate-600 muted-text flex items-center justify-between">
+            <span>기록 없음</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: 퀘스트 ==================== -->
+      <section id="tab-quest" class="tab-panel space-y-4">
+        <!-- 주간 진행률 & 포인트 요약 카드 -->
+        <div class="rounded-3xl p-4 bg-gradient-to-br from-indigo-600 to-slate-900 text-white shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-extrabold">🎯 이번 주 우리 집 퀘스트</h2>
+              <p id="questProgressText" class="text-[11px] text-indigo-100">0 / 0 완료 (0%)</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] text-indigo-200">모은 포인트</p>
+              <p id="questTotalPoints" class="text-lg font-black text-amber-300">0P</p>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+            <div id="questProgressBar" class="h-full bg-amber-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="card-surface bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex gap-1.5" id="questFilterBar"></div>
+
+          <!-- 빠른 퀘스트 추가 (콤보박스) -->
+          <div class="flex gap-2">
+            <select id="quickQuestSelect"
+              class="flex-1 px-3 py-2 rounded-2xl text-xs font-semibold bg-indigo-50/70 text-slate-800 border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">빠른 퀘스트 선택...</option>
+              <option value="이불 정리하고 환기하기|부부|10">이불 정리하고 환기하기 (부부 · 10P)</option>
+              <option value="식자재·냉장고 유통기한 점검|부부|20">식자재·냉장고 유통기한 점검 (부부 · 20P)</option>
+              <option value="차량 세차·주유 확인|남편|20">차량 세차·주유 확인 (남편 · 20P)</option>
+              <option value="아이 준비물·일정 체크|아내|15">아이 준비물·일정 체크 (아내 · 15P)</option>
+              <option value="분리수거·음식물 쓰레기 비우기|부부|15">분리수거·음식물 쓰레기 비우기 (부부 · 15P)</option>
+              <option value="욕실 물기·배수구 정리|부부|15">욕실 물기·배수구 정리 (부부 · 15P)</option>
+              <option value="방 정리 및 책상 닦기|자녀1|15">방 정리 및 책상 닦기 (자녀1 · 15P)</option>
+              <option value="숙제·학원 준비물 챙기기|자녀1|10">숙제·학원 준비물 챙기기 (자녀1 · 10P)</option>
+              <option value="장난감·학용품 제자리 정리|자녀2|10">장난감·학용품 제자리 정리 (자녀2 · 10P)</option>
+            </select>
+            <button type="button" onclick="addSelectedQuickQuest()"
+              class="px-3.5 py-2 rounded-2xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 shrink-0">추가</button>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="newQuestInput" type="text" placeholder="할 일을 입력하세요"
+              onkeydown="if(event.key==='Enter') addQuest()"
+              class="flex-1 px-3 py-2 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            <select id="newQuestAssignee"
+              class="px-2.5 py-2 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200">
+            </select>
+            <button type="button" onclick="addQuest()"
+              class="px-3.5 py-2 rounded-2xl text-xs font-extrabold bg-slate-900 text-white shrink-0">추가</button>
+          </div>
+
+          <div id="questList" class="space-y-2 pt-1"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 하단 고정 네비게이션 -->
+    <nav class="bottom-nav shrink-0 fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 flex items-center justify-around z-30">
+      <button type="button" onclick="switchTab('home')" data-tab="home"
+        class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-slate-900 font-bold">
+        <span class="text-lg">🏠</span>
+        <span class="text-[10px]">홈</span>
+      </button>
+      <button type="button" onclick="switchTab('message')" data-tab="message"
+        class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-slate-400 font-semibold">
+        <span class="text-lg">💌</span>
+        <span class="text-[10px]">안부</span>
+      </button>
+      <button type="button" onclick="switchTab('receipt')" data-tab="receipt"
+        class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-slate-400 font-semibold">
+        <span class="text-lg">🧾</span>
+        <span class="text-[10px]">영수증</span>
+      </button>
+      <button type="button" onclick="switchTab('quest')" data-tab="quest"
+        class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-slate-400 font-semibold">
+        <span class="text-lg">🎯</span>
+        <span class="text-[10px]">퀘스트</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: 지출 내역 추가 / 영수증 OCR ==================== -->
+  <div id="expenseModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[88dvh] flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="expenseModalTitle" class="text-base font-extrabold text-slate-900">지출 내역</h3>
+          <p id="expenseModalSubtitle" class="text-[11px] text-slate-500">영수증을 찍으면 금액이 자동 입력됩니다</p>
+        </div>
+        <button type="button" onclick="closeExpenseModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <!-- 교육비 항목 빠른 선택 칩 (자녀 그룹일 때만 표시) -->
+      <div id="eduQuickChips" class="hidden flex-wrap gap-1.5"></div>
+
+      <!-- 입력 폼 -->
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="expenseDateInput" type="date"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200" />
+          <label class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer hover:bg-indigo-100 transition">
+            📷 사진 찍기 (OCR)
+            <input id="expenseOcrInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleExpenseOcrFile(event)" />
+          </label>
+        </div>
+
+        <p id="ocrStatusText" class="hidden text-[11px] font-bold text-indigo-600"></p>
+
+        <div class="flex gap-2">
+          <input id="expenseMemoInput" type="text" placeholder="내역 (예: 이마트 장보기, 학원비)"
+            class="flex-1 px-3 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          <input id="expenseAmountInput" type="number" inputmode="numeric" placeholder="금액(원)"
+            class="w-28 px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+
+        <button type="button" onclick="addExpenseEntry()"
+          class="w-full py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-white hover:bg-slate-800 transition">
+          + 내역 추가하기
+        </button>
+      </div>
+
+      <!-- 등록된 내역 리스트 -->
+      <div class="border-t border-slate-100 pt-2.5 flex-1 overflow-y-auto space-y-1.5 min-h-[100px]">
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 pb-1">
+          <span>등록된 내역</span>
+          <span id="expenseModalTotal" class="text-slate-900">0원</span>
+        </div>
+        <div id="expenseModalList" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 제휴샵 · 쿠폰함 ==================== -->
+  <div id="couponModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center z-[100] p-4">
+    <div class="bg-white text-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">🎁 제휴샵 · 쿠폰함</h3>
+        <button type="button" onclick="closeCouponModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">100일 다정 챌린지로 <strong>5,000P</strong>를 모으면 가족 외식·카페 기프티콘으로 교환할 수 있어요.</p>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-50 border border-amber-100">
+          <div>
+            <p class="text-xs font-extrabold text-slate-800">☕ 부부 커피 쿠폰 2잔</p>
+            <p class="text-[11px] text-slate-500">5,000P 달성 시 교환</p>
+          </div>
+          <span id="couponStatusBadge" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-white border border-amber-200 text-amber-700">진행 중</span>
+        </div>
+      </div>
+      <button type="button" onclick="closeCouponModal()" class="w-full py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-white">닫기</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: Firebase 클라우드 동기화 ==================== -->
+  <div id="syncModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center z-[100] p-4">
+    <div class="bg-white text-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">☁️ 부부 실시간 동기화</h3>
+        <button type="button" onclick="closeSyncModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-[11px] font-bold text-slate-600">가족 공유 코드</label>
+        <div class="flex gap-2">
+          <input id="roomCodeInput" type="text" class="flex-1 px-3 py-2 rounded-xl text-xs font-mono font-bold bg-slate-50 border border-slate-200" />
+          <button type="button" onclick="saveRoomCode()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">적용</button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-[11px] font-bold text-slate-600">내 Firebase 설정 (JSON, 선택)</label>
+        <textarea id="firebaseConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
+          class="w-full px-3 py-2 rounded-xl text-[11px] font-mono bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <p class="text-[10px] text-slate-400">비워 두면 이 기기(localStorage)에만 안전하게 저장됩니다.</p>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="saveAndConnectFirebaseConfig()" class="flex-1 py-2.5 rounded-2xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700">저장 & 연결</button>
+        <button type="button" onclick="clearFirebaseConfig()" class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-all duration-200 z-50 whitespace-nowrap"></div>
+
+  <script>
+    const STORAGE_KEY = 'onoff_home_state_v2';
+    const ROOM_KEY = 'onoff_home_room_code';
+    const FB_CONFIG_KEY = 'onoff_home_firebase_config';
+    const EDU_QUICK_ITEMS = ['학원비', '교재비', '특강비', '시험·모의고사비', '학습지·인강', '준비물·문구'];
+
+    const MOOD_CATEGORIES = {
+      '화해·사과': {
+        label: '🕊️ 화해·사과',
+        presets: ['아까는 내가 미안해 🤍', '먼저 손 내밀어 줘서 고마워', '오늘 수고 많았어 🤍', '아무것도 안 하고 푹 쉬어 🛋️']
+      },
+      '기쁨·응원': {
+        label: '🥳 기쁨·응원',
+        presets: ['오늘 정말 잘했어! 👏', '덕분에 힘이 난다 💪', '우리 가족 최고야 ❤️', '맛있는 거 먹으러 가자 🍕']
+      },
+      '화남·서운': {
+        label: '😤 화남·서운',
+        presets: ['조금 서운했어, 얘기 좀 해', '지금은 잠깐 숨 돌릴래', '내 마음도 알아주면 좋겠어', '이따가 차분하게 대화하자']
+      },
+      '위로·휴식': {
+        label: '🤍 위로·휴식',
+        presets: ['오늘 수고 많았어 🤍', '아무것도 안 하고 푹 쉬어 🛋️', '따뜻한 차 한 잔 마셔 ☕', '오늘은 내가 다 할게, 쉬어']
+      }
+    };
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatWon(n) {
+      return `${Number(n || 0).toLocaleString('ko-KR')}원`;
+    }
+
+    function createDefaultRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let p1 = '', p2 = '';
+      for (let i = 0; i < 4; i++) {
+        p1 += chars[Math.floor(Math.random() * chars.length)];
+        p2 += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return `HOME-${p1}-${p2}`;
+    }
+
+    const DEFAULT_STATE = {
+      offDuty: false,
+      batteries: { husband: 70, wife: 75 },
+      sender: '남편',
+      target: '아내',
+      moodCategory: '화해·사과',
+      warmthPoints: 30,
+      warmthTodayDate: getTodayStr(),
+      warmthTodayPoints: 0,
+      choreActor: '남편',
+      childCount: 2,
+      receiptDateFilter: 'all',
+      collapsedEconGroups: {},
+      zones: [
+        { id: 'living', name: '거실', status: '보통' },
+        { id: 'kitchen', name: '주방', status: '정리 필요' },
+        { id: 'bath', name: '욕실', status: '깔끔' },
+        { id: 'entry', name: '현관', status: '보통' }
+      ],
+      resetChecklist: [
+        { id: 'r1', text: '식탁 위 물건 제자리', done: false },
+        { id: 'r2', text: '설거지 물기·싱크대 정리', done: false },
+        { id: 'r3', text: '거실 바닥 큰 물건 치우기', done: false }
+      ],
+      messages: [
+        { id: 'm1', from: '아내', to: '남편', text: '오늘도 무사히 잘 다녀와 ❤️', time: '08:30', thanked: false }
+      ],
+      economicItems: [
+        { id: 'housing', group: 'fixed', label: '주거비 / 관리비', amount: 0, entries: [] },
+        { id: 'living', group: 'fixed', label: '식비 · 생활비 · 기타', amount: 0, entries: [] },
+        { id: 'child_1_edu', group: 'child_1', label: '첫째(중1) 교육비', amount: 0, entries: [] },
+        { id: 'child_2_edu', group: 'child_2', label: '둘째(초5) 교육비', amount: 0, entries: [] }
+      ],
+      chores: [],
+      questFilter: '전체',
+      quests: [
+        { id: 'q1', text: '주말 장보기 목록 정리하기', assignee: '부부', points: 10, done: false },
+        { id: 'q2', text: '분리수거 내놓기', assignee: '남편', points: 10, done: false }
+      ]
+    };
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return clone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...clone(DEFAULT_STATE),
+          ...parsed,
+          batteries: { ...DEFAULT_STATE.batteries, ...(parsed.batteries || {}) },
+          collapsedEconGroups: parsed.collapsedEconGroups || {},
+          economicItems: Array.isArray(parsed.economicItems) && parsed.economicItems.length
+            ? parsed.economicItems
+            : clone(DEFAULT_STATE.economicItems)
+        };
+      } catch (e) {
+        return clone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    let coupleRoomCode = localStorage.getItem(ROOM_KEY) || createDefaultRoomCode();
+    localStorage.setItem(ROOM_KEY, coupleRoomCode);
+
+    let activeExpenseItemId = null;
+    let timerSeconds = 600;
+    let timerInterval = null;
+    let toastTimeout = null;
+
+    // Firebase 상태
+    let firebaseSdk = null;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeRoom = null;
+    let isApplyingRemote = false;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save failed', e);
+      }
+      if (!isApplyingRemote) {
+        pushStateToCloud();
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'pointer-events-none');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0', 'pointer-events-none');
+      }, 2200);
+    }
+
+    // ==================== 탭 전환 ====================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.remove('text-slate-400', 'font-semibold');
+          btn.classList.add('text-slate-900', 'font-bold');
+        } else {
+          btn.classList.remove('text-slate-900', 'font-bold');
+          btn.classList.add('text-slate-400', 'font-semibold');
+        }
+      });
+
+      if (tabName === 'receipt') renderReceipt();
+      if (tabName === 'message') renderWarmthAndComfort();
+      if (tabName === 'quest') renderQuests();
+    }
+
+    // ==================== 오프 테마 ====================
+    function applyOffDutyTheme() {
+      const root = document.getElementById('appRoot');
+      const btn = document.getElementById('offDutyBtn');
+      if (!root || !btn) return;
+      if (state.offDuty) {
+        root.classList.add('off-duty-mode');
+        btn.textContent = '☀️ 온';
+      } else {
+        root.classList.remove('off-duty-mode');
+        btn.textContent = '🌙 오프';
+      }
+    }
+
+    function toggleOffDuty() {
+      state.offDuty = !state.offDuty;
+      applyOffDutyTheme();
+      saveState();
+      showToast(state.offDuty ? '휴식(오프) 모드로 전환했어요' : '일상(온) 모드로 전환했어요');
+    }
+
+    // ==================== 배터리 ====================
+    function renderBattery() {
+      const h = Number(state.batteries.husband ?? 70);
+      const w = Number(state.batteries.wife ?? 75);
+
+      document.getElementById('husbandBatteryLabel').textContent = `${h}%`;
+      document.getElementById('husbandBatteryBar').style.width = `${h}%`;
+      document.getElementById('husbandBatteryInput').value = h;
+
+      document.getElementById('wifeBatteryLabel').textContent = `${w}%`;
+      document.getElementById('wifeBatteryBar').style.width = `${w}%`;
+      document.getElementById('wifeBatteryInput').value = w;
+
+      const avg = Math.round((h + w) / 2);
+      const badge = document.getElementById('batterySummaryBadge');
+      if (avg < 35) {
+        badge.textContent = '충전 필요 🔋';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
+      } else if (avg < 70) {
+        badge.textContent = `평균 ${avg}%`;
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+      } else {
+        badge.textContent = `양호 ${avg}%`;
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+    }
+
+    function updateBattery(who, val) {
+      state.batteries[who] = Number(val);
+      renderBattery();
+      saveState();
+    }
+
+    function setBatteryQuick(who, val) {
+      state.batteries[who] = Number(val);
+      renderBattery();
+      saveState();
+      showToast(`${who === 'husband' ? '남편' : '아내'} 배터리 ${val}%로 설정했어요`);
+    }
+
+    // ==================== 10분 리셋 타이머 & 체크리스트 ====================
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+      document.getElementById('timerToggleBtn').textContent = timerInterval ? '일시정지' : '시작하기';
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      } else {
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            updateTimerUI();
+            showToast('10분 리셋 완료! 정말 수고했어요 🎉');
+          }
+        }, 1000);
+      }
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 600;
+      updateTimerUI();
+    }
+
+    function renderResetChecklist() {
+      const box = document.getElementById('resetChecklist');
+      box.innerHTML = state.resetChecklist.map(item => `
+        <button type="button" onclick="toggleResetItem('${item.id}')"
+          class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl border text-left text-xs font-medium transition ${item.done ? 'bg-emerald-50 border-emerald-200 text-emerald-700 line-through' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+          <span>${item.done ? '✅' : '⬜'}</span>
+          <span class="flex-1">${item.text}</span>
+        </button>
+      `).join('');
+    }
+
+    function toggleResetItem(id) {
+      const item = state.resetChecklist.find(i => i.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      renderResetChecklist();
+      saveState();
+    }
+
+    // ==================== 구역 상태 ====================
+    const ZONE_STATES = ['깔끔', '보통', '정리 필요'];
+    function renderZones() {
+      const grid = document.getElementById('zonesGrid');
+      grid.innerHTML = state.zones.map(z => {
+        const cls = z.status === '깔끔'
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+          : z.status === '보통'
+          ? 'bg-slate-50 border-slate-200 text-slate-700'
+          : 'bg-amber-50 border-amber-200 text-amber-700';
+        return `
+          <button type="button" onclick="cycleZoneStatus('${z.id}')"
+            class="p-3 rounded-2xl border text-left transition ${cls}">
+            <div class="text-xs font-extrabold">${z.name}</div>
+            <div class="text-[11px] font-semibold mt-0.5">${z.status}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function cycleZoneStatus(id) {
+      const z = state.zones.find(item => item.id === id);
+      if (!z) return;
+      const idx = ZONE_STATES.indexOf(z.status);
+      z.status = ZONE_STATES[(idx + 1) % ZONE_STATES.length];
+      renderZones();
+      saveState();
+    }
+
+    // ==================== 우리 집 온기 & 원터치 위로 ====================
+    function getRecipientOptions() {
+      const base = state.sender === '남편' ? ['아내', '가족 전체'] : ['남편', '가족 전체'];
+      for (let i = 1; i <= state.childCount; i++) {
+        base.push(`자녀${i}`);
+      }
+      return base;
+    }
+
+    function setComfortSender(sender) {
+      state.sender = sender;
+      const opts = getRecipientOptions();
+      if (!opts.includes(state.target)) state.target = opts[0];
+      renderWarmthAndComfort();
+      saveState();
+    }
+
+    function setMoodTarget(target) {
+      state.target = target;
+      renderWarmthAndComfort();
+      saveState();
+    }
+
+    function setMoodCategory(cat) {
+      state.moodCategory = cat;
+      renderWarmthAndComfort();
+      saveState();
+    }
+
+    function toggleEmojiPalette() {
+      const row = document.getElementById('emojiPaletteRow');
+      if (!row) return;
+      row.classList.toggle('hidden');
+    }
+
+    function openCouponModal() {
+      const total = Number(state.warmthPoints || 0);
+      const badge = document.getElementById('couponStatusBadge');
+      if (badge) badge.textContent = total >= 5000 ? '교환 가능 🎉' : `${total.toLocaleString('ko-KR')} / 5,000P`;
+      const modal = document.getElementById('couponModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCouponModal() {
+      const modal = document.getElementById('couponModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function thankMessage(msgId) {
+      const m = (state.messages || []).find(item => item.id === msgId);
+      if (!m || m.thanked) return;
+      m.thanked = true;
+
+      const today = getTodayStr();
+      if (state.warmthTodayDate !== today) {
+        state.warmthTodayDate = today;
+        state.warmthTodayPoints = 0;
+      }
+      const addPts = Math.min(10, Math.max(0, 50 - Number(state.warmthTodayPoints || 0)));
+      if (addPts > 0) {
+        state.warmthTodayPoints = Number(state.warmthTodayPoints || 0) + addPts;
+        state.warmthPoints = Number(state.warmthPoints || 0) + addPts;
+      }
+      // 받는 사람 배터리도 소폭 충전
+      if (m.to === '남편') state.batteries.husband = Math.min(100, Number(state.batteries.husband || 0) + 5);
+      if (m.to === '아내') state.batteries.wife = Math.min(100, Number(state.batteries.wife || 0) + 5);
+
+      renderBattery();
+      renderWarmthAndComfort();
+      saveState();
+      showToast(addPts > 0 ? `고마워 완료! 온기 +${addPts}P & 배터리 +5%` : '고마워! (오늘 최대 50P 적립 완료)');
+    }
+
+    function renderWarmthAndComfort() {
+      // 오늘 날짜 바뀌면 일일 적립 리셋
+      const today = getTodayStr();
+      if (state.warmthTodayDate !== today) {
+        state.warmthTodayDate = today;
+        state.warmthTodayPoints = 0;
+      }
+
+      // 우리 집 온기 게이지
+      const totalPts = Number(state.warmthPoints || 0);
+      const todayPts = Number(state.warmthTodayPoints || 0);
+      const remainPts = Math.max(0, 5000 - totalPts);
+      const remainDays = Math.ceil(remainPts / 50);
+
+      const dDayEl = document.getElementById('warmthDDayBadge');
+      const totalPtsEl = document.getElementById('warmthTotalPoints');
+      const totalBarEl = document.getElementById('warmthTotalBar');
+      const remainEl = document.getElementById('warmthRemainText');
+      const todayPtsEl = document.getElementById('warmthTodayPoints');
+      const todayBarEl = document.getElementById('warmthTodayBar');
+
+      if (dDayEl) dDayEl.textContent = remainDays <= 0 ? '달성!' : `D-${remainDays}`;
+      if (totalPtsEl) totalPtsEl.textContent = totalPts.toLocaleString('ko-KR');
+      if (totalBarEl) totalBarEl.style.width = `${Math.min(100, Math.max(1, Math.round((totalPts / 5000) * 100)))}%`;
+      if (remainEl) remainEl.textContent = remainDays <= 0 ? '5,000P 달성! 쿠폰을 확인하세요' : `남은 기간 약 D-${remainDays}일 (하루 최대 50P)`;
+      if (todayPtsEl) todayPtsEl.textContent = todayPts;
+      if (todayBarEl) todayBarEl.style.width = `${Math.min(100, Math.round((todayPts / 50) * 100))}%`;
+
+      // 보내는 이 버튼
+      const hBtn = document.getElementById('senderHusbandBtn');
+      const wBtn = document.getElementById('senderWifeBtn');
+      if (state.sender === '남편') {
+        hBtn.className = 'px-3 py-1 rounded-xl font-bold border bg-slate-900 text-white border-slate-900';
+        wBtn.className = 'px-3 py-1 rounded-xl font-bold border bg-slate-50 text-slate-600 border-slate-200';
+      } else {
+        wBtn.className = 'px-3 py-1 rounded-xl font-bold border bg-slate-900 text-white border-slate-900';
+        hBtn.className = 'px-3 py-1 rounded-xl font-bold border bg-slate-50 text-slate-600 border-slate-200';
+      }
+
+      // 받는 이 드롭다운
+      const opts = getRecipientOptions();
+      if (!opts.includes(state.target)) state.target = opts[0];
+      const targetSel = document.getElementById('moodTargetSelect');
+      if (targetSel) {
+        targetSel.innerHTML = opts.map(o => `<option value="${o}">받는 이: ${o}</option>`).join('');
+        targetSel.value = state.target;
+      }
+
+      // 감정 카테고리 탭
+      const activeCat = MOOD_CATEGORIES[state.moodCategory] ? state.moodCategory : '화해·사과';
+      state.moodCategory = activeCat;
+      const tabsEl = document.getElementById('moodCategoryTabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = Object.keys(MOOD_CATEGORIES).map(catKey => `
+          <button type="button" onclick="setMoodCategory('${catKey}')"
+            class="px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition ${activeCat === catKey ? 'bg-rose-500 text-white shadow-sm' : 'bg-amber-50 text-slate-700 hover:bg-amber-100'}">
+            ${MOOD_CATEGORIES[catKey].label}
+          </button>
+        `).join('');
+      }
+
+      // 추천 문구 2열 버튼
+      const presetGrid = document.getElementById('moodPresetGrid');
+      if (presetGrid) {
+        const presets = MOOD_CATEGORIES[activeCat].presets || [];
+        presetGrid.innerHTML = presets.map((msg, idx) => `
+          <button type="button" onclick="selectMoodMessage('${msg.replace(/'/g, "\\'")}')"
+            class="p-3 rounded-2xl text-xs font-bold text-left border transition ${idx % 2 === 1 ? 'bg-rose-50/70 border-rose-100 text-orange-700' : 'bg-amber-50/60 border-amber-100 text-slate-800'} hover:scale-[0.99]">
+            ${msg}
+          </button>
+        `).join('');
+      }
+
+      // 메시지 목록
+      const list = document.getElementById('familyMessagesList');
+      document.getElementById('messageCountBadge').textContent = `${state.messages.length}개`;
+      if (!state.messages.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">아직 메시지가 없어요. 첫 안부를 남겨보세요!</p>`;
+        return;
+      }
+      list.innerHTML = state.messages.slice().reverse().map(m => {
+        const isMine = m.from === state.sender;
+        return `
+          <div class="p-2.5 rounded-2xl border ${isMine ? 'bg-orange-50/70 border-orange-100 ml-6' : 'bg-slate-50 border-slate-200 mr-6'}">
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-500 mb-0.5">
+              <span>${m.from} → ${m.to}</span>
+              <span>${m.time || ''}</span>
+            </div>
+            <p class="text-xs font-medium text-slate-800 break-words">${m.text}</p>
+            <div class="flex justify-end mt-1.5">
+              <button type="button" onclick="thankMessage('${m.id}')" ${m.thanked ? 'disabled' : ''}
+                class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition ${m.thanked ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-white text-orange-600 border border-orange-200 hover:bg-orange-50'}">
+                ${m.thanked ? '고마워 완료 ✅' : '고마워 +10P'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function appendEmojiToMessage(emoji) {
+      const input = document.getElementById('customFamilyMessageInput');
+      if (!input) return;
+      input.value = `${input.value}${emoji}`;
+      input.focus();
+    }
+
+    function selectMoodMessage(text) {
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.messages.push({ id: `m_${Date.now()}`, from: state.sender, to: state.target, text, time, thanked: false });
+      renderWarmthAndComfort();
+      saveState();
+      showToast(`${state.target}에게 보냈어요`);
+    }
+
+    function sendCustomFamilyMessage() {
+      const input = document.getElementById('customFamilyMessageInput');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      input.value = '';
+      selectMoodMessage(text);
+    }
+
+    // ==================== 영수증 & 자녀 그룹 & OCR ====================
+    const CHILD_ORDINALS = ['첫째', '둘째', '셋째', '넷째', '다섯째'];
+
+    function getGroupLabel(groupKey) {
+      if (groupKey === 'fixed') return '고정비 · 생활비';
+      const idx = Number(groupKey.replace('child_', ''));
+      const item = state.economicItems.find(it => it.group === groupKey);
+      if (item && item.label) return item.label.replace(/\s*교육비$/, '');
+      return `${CHILD_ORDINALS[idx - 1] || `자녀${idx}`}`;
+    }
+
+    function getAllReceiptDates() {
+      const set = new Set();
+      state.economicItems.forEach(item => {
+        (item.entries || []).forEach(e => {
+          if (e.date) set.add(e.date);
+        });
+      });
+      return Array.from(set).sort().reverse();
+    }
+
+    function getItemTotalForFilter(item) {
+      const filterDate = state.receiptDateFilter || 'all';
+      const entries = item.entries || [];
+      if (entries.length > 0) {
+        return entries
+          .filter(e => filterDate === 'all' || e.date === filterDate)
+          .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      }
+      return filterDate === 'all' ? Number(item.amount || 0) : 0;
+    }
+
+    function setReceiptDateFilter(val) {
+      state.receiptDateFilter = val;
+      renderReceipt();
+      saveState();
+    }
+
+    function toggleEconGroup(groupKey) {
+      state.collapsedEconGroups[groupKey] = !state.collapsedEconGroups[groupKey];
+      renderReceipt();
+      saveState();
+    }
+
+    function addChildSlot() {
+      if (state.childCount >= 5) {
+        showToast('자녀는 최대 5명까지 추가할 수 있어요');
+        return;
+      }
+      state.childCount++;
+      const idx = state.childCount;
+      const groupKey = `child_${idx}`;
+      const label = `${CHILD_ORDINALS[idx - 1] || `자녀${idx}`} 교육비`;
+      if (!state.economicItems.some(it => it.group === groupKey)) {
+        state.economicItems.push({
+          id: `${groupKey}_edu`,
+          group: groupKey,
+          label,
+          amount: 0,
+          entries: []
+        });
+      }
+      renderReceipt();
+      saveState();
+      showToast(`${label} 항목을 추가했어요`);
+    }
+
+    function removeChildGroup() {
+      if (state.childCount <= 0) return;
+      const idx = state.childCount;
+      const groupKey = `child_${idx}`;
+      state.economicItems = state.economicItems.filter(it => it.group !== groupKey);
+      state.childCount--;
+      renderReceipt();
+      saveState();
+      showToast('마지막 자녀 그룹을 제거했어요');
+    }
+
+    function renderReceipt() {
+      document.getElementById('childCountLabel').textContent = `${state.childCount}명`;
+
+      // 날짜 필터 옵션 갱신
+      const dateSelect = document.getElementById('receiptDateFilter');
+      const dates = getAllReceiptDates();
+      const currentFilter = state.receiptDateFilter || 'all';
+      dateSelect.innerHTML = `<option value="all">전체 날짜</option>` +
+        dates.map(d => `<option value="${d}">${d}</option>`).join('');
+      dateSelect.value = dates.includes(currentFilter) ? currentFilter : 'all';
+      state.receiptDateFilter = dateSelect.value;
+
+      document.getElementById('receiptDateBadge').textContent =
+        state.receiptDateFilter === 'all' ? '전체 날짜' : state.receiptDateFilter;
+
+      // 그룹 묶기
+      const groups = new Map();
+      groups.set('fixed', []);
+      for (let i = 1; i <= state.childCount; i++) {
+        groups.set(`child_${i}`, []);
+      }
+      state.economicItems.forEach(item => {
+        if (!groups.has(item.group)) groups.set(item.group, []);
+        groups.get(item.group).push(item);
+      });
+
+      let grandTotal = 0;
+      const htmlParts = [];
+
+      groups.forEach((items, groupKey) => {
+        if (items.length === 0 && groupKey !== 'fixed') return;
+        const isChild = groupKey.startsWith('child_');
+        const isCollapsed = !!state.collapsedEconGroups[groupKey];
+        const groupTotal = items.reduce((s, it) => s + getItemTotalForFilter(it), 0);
+        grandTotal += groupTotal;
+
+        const firstChildItemId = items[0] ? items[0].id : '';
+
+        const headerHtml = `
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-50 border-b border-slate-100">
+            <button type="button" onclick="toggleEconGroup('${groupKey}')"
+              class="flex-1 flex items-center justify-between text-left min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs text-slate-400">${isCollapsed ? '▸' : '▾'}</span>
+                <span class="text-xs font-extrabold text-slate-800 truncate">${getGroupLabel(groupKey)}</span>
+              </div>
+              <span class="text-xs font-extrabold text-slate-700 shrink-0 ml-2">${formatWon(groupTotal)}</span>
+            </button>
+            ${isChild && firstChildItemId ? `
+              <button type="button" onclick="openExpenseModal('${firstChildItemId}')"
+                class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 shrink-0">
+                + Add
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        let bodyHtml = '';
+        if (!isCollapsed) {
+          bodyHtml = `<div class="divide-y divide-slate-100">` + items.map(item => {
+            const total = getItemTotalForFilter(item);
+            const filteredEntries = (item.entries || []).filter(
+              e => state.receiptDateFilter === 'all' || e.date === state.receiptDateFilter
+            );
+            const entryPreview = filteredEntries.slice(0, 3).map(e => `
+              <div class="flex items-center justify-between text-[11px] text-slate-500 pl-2">
+                <span class="truncate">${e.date || ''} · ${e.memo || '내역'}</span>
+                <span class="font-semibold shrink-0 ml-2">${formatWon(e.amount)}</span>
+              </div>
+            `).join('');
+
+            return `
+              <div class="px-3.5 py-2.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <button type="button" onclick="openExpenseModal('${item.id}')" class="text-left min-w-0 flex-1">
+                    <p class="text-xs font-bold text-slate-800 truncate">${item.label}</p>
+                    <p class="text-[11px] text-slate-500">${filteredEntries.length}건 · 터치하여 상세/수정</p>
+                  </button>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-xs font-extrabold text-slate-900">${formatWon(total)}</span>
+                    ${!isChild ? `
+                      <button type="button" onclick="openExpenseModal('${item.id}')"
+                        class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white hover:bg-slate-800">
+                        + Add
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+                ${entryPreview ? `<div class="space-y-0.5 pt-0.5">${entryPreview}</div>` : ''}
+              </div>
+            `;
+          }).join('') + `</div>`;
+        }
+
+        htmlParts.push(`
+          <div class="card-surface bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            ${headerHtml}
+            ${bodyHtml}
+          </div>
+        `);
+      });
+
+      document.getElementById('economicList').innerHTML = htmlParts.join('');
+      document.getElementById('monthlyTotalText').textContent = formatWon(grandTotal);
+      document.getElementById('dailyAverageText').textContent = `일 평균 약 ${formatWon(Math.round(grandTotal / 30))}`;
+
+      renderChoreActorUI();
+    }
+
+    // ==================== 지출 내역 팝업 & OCR ====================
+    function openExpenseModal(itemId) {
+      activeExpenseItemId = itemId;
+      const item = state.economicItems.find(it => it.id === itemId);
+      if (!item) return;
+
+      document.getElementById('expenseModalTitle').textContent = item.label;
+      document.getElementById('expenseDateInput').value =
+        state.receiptDateFilter !== 'all' ? state.receiptDateFilter : getTodayStr();
+      document.getElementById('expenseMemoInput').value = '';
+      document.getElementById('expenseAmountInput').value = '';
+      document.getElementById('ocrStatusText').classList.add('hidden');
+
+      const chipsEl = document.getElementById('eduQuickChips');
+      if (item.group && item.group.startsWith('child_')) {
+        chipsEl.classList.remove('hidden');
+        chipsEl.classList.add('flex');
+        chipsEl.innerHTML = EDU_QUICK_ITEMS.map(label => `
+          <button type="button" onclick="document.getElementById('expenseMemoInput').value='${label}'"
+            class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+            ${label}
+          </button>
+        `).join('');
+      } else {
+        chipsEl.classList.add('hidden');
+        chipsEl.classList.remove('flex');
+        chipsEl.innerHTML = '';
+      }
+
+      renderExpenseModalList();
+      const modal = document.getElementById('expenseModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExpenseModal() {
+      const modal = document.getElementById('expenseModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeExpenseItemId = null;
+    }
+
+    function renderExpenseModalList() {
+      const item = state.economicItems.find(it => it.id === activeExpenseItemId);
+      if (!item) return;
+      const entries = item.entries || [];
+      const total = entries.reduce((s, e) => s + Number(e.amount || 0), 0);
+      document.getElementById('expenseModalTotal').textContent = formatWon(total);
+
+      const listEl = document.getElementById('expenseModalList');
+      if (!entries.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">아직 등록된 내역이 없어요.</p>`;
+        return;
+      }
+      listEl.innerHTML = entries.map(e => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">${e.memo || '지출'}</p>
+            <p class="text-[10px] text-slate-500">${e.date || ''}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-extrabold text-slate-900">${formatWon(e.amount)}</span>
+            <button type="button" onclick="deleteExpenseEntry('${e.id}')" class="text-[11px] font-bold text-rose-500 px-1.5 py-0.5 rounded-lg hover:bg-rose-50">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addExpenseEntry() {
+      const item = state.economicItems.find(it => it.id === activeExpenseItemId);
+      if (!item) return;
+      const date = document.getElementById('expenseDateInput').value || getTodayStr();
+      const memo = (document.getElementById('expenseMemoInput').value || '').trim() || '영수증 지출';
+      const amount = Number(document.getElementById('expenseAmountInput').value || 0);
+      if (!amount || amount <= 0) {
+        showToast('금액을 입력해 주세요');
+        return;
+      }
+      if (!Array.isArray(item.entries)) item.entries = [];
+      item.entries.unshift({ id: `exp_${Date.now()}`, date, memo, amount });
+      item.amount = item.entries.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+      document.getElementById('expenseMemoInput').value = '';
+      document.getElementById('expenseAmountInput').value = '';
+      renderExpenseModalList();
+      renderReceipt();
+      saveState();
+      showToast(`${formatWon(amount)} 내역을 추가했어요`);
+    }
+
+    function deleteExpenseEntry(entryId) {
+      const item = state.economicItems.find(it => it.id === activeExpenseItemId);
+      if (!item || !Array.isArray(item.entries)) return;
+      item.entries = item.entries.filter(e => e.id !== entryId);
+      item.amount = item.entries.reduce((s, e) => s + Number(e.amount || 0), 0);
+      renderExpenseModalList();
+      renderReceipt();
+      saveState();
+      showToast('내역을 삭제했어요');
+    }
+
+    async function handleExpenseOcrFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('ocrStatusText');
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = '영수증 글자를 읽는 중입니다... (잠시만 기다려 주세요)';
+
+      try {
+        if (typeof Tesseract === 'undefined') {
+          throw new Error('OCR 엔진이 아직 준비되지 않았습니다.');
+        }
+        const result = await Tesseract.recognize(file, 'kor+eng');
+        const text = (result && result.data && result.data.text) ? result.data.text : '';
+        const amount = extractReceiptTotal(text);
+        if (amount > 0) {
+          document.getElementById('expenseAmountInput').value = amount;
+          statusEl.textContent = `인식 완료: ${formatWon(amount)} 자동 입력됨 (확인 후 추가하세요)`;
+          showToast(`총액 ${formatWon(amount)}을 자동으로 넣었어요`);
+        } else {
+          statusEl.textContent = '총액을 찾지 못했어요. 금액을 직접 입력해 주세요.';
+        }
+      } catch (err) {
+        console.warn('OCR error:', err);
+        statusEl.textContent = '인식에 실패했어요. 금액을 직접 입력해 주세요.';
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function extractReceiptTotal(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const keywords = /합\s*계|총\s*액|결제\s*금액|승인\s*금액|청구\s*금액|받을\s*금액|TOTAL|AMOUNT/i;
+      let candidate = 0;
+
+      for (const line of lines) {
+        if (keywords.test(line)) {
+          const matches = line.replace(/,/g, '').match(/\d{3,8}/g);
+          if (matches) {
+            const nums = matches.map(Number).filter(n => n >= 100 && n < 50000000);
+            if (nums.length) candidate = Math.max(candidate, Math.max(...nums));
+          }
+        }
+      }
+      if (candidate > 0) return candidate;
+
+      const allNums = (rawText.replace(/,/g, '').match(/\d{3,8}/g) || [])
+        .map(Number)
+        .filter(n => n >= 500 && n < 20000000);
+      return allNums.length ? Math.max(...allNums) : 0;
+    }
+
+    // ==================== 가사 기록 ====================
+    function setChoreActor(actor) {
+      state.choreActor = actor;
+      renderChoreActorUI();
+      saveState();
+    }
+
+    function renderChoreActorUI() {
+      const hBtn = document.getElementById('choreActorHusbandBtn');
+      const wBtn = document.getElementById('choreActorWifeBtn');
+      if (state.choreActor === '남편') {
+        hBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white';
+        wBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500';
+      } else {
+        wBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white';
+        hBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500';
+      }
+
+      const today = getTodayStr();
+      const todayChores = (state.chores || []).filter(c => c.date === today);
+      const hCount = todayChores.filter(c => c.actor === '남편').length;
+      const wCount = todayChores.filter(c => c.actor === '아내').length;
+
+      document.getElementById('choreTotalBadge').textContent = `${todayChores.length}건`;
+      document.getElementById('choreSummaryBox').innerHTML = todayChores.length
+        ? `<span>남편 ${hCount}건 · 아내 ${wCount}건</span><span class="font-bold text-slate-700">최근: ${todayChores[0].actor} ${todayChores[0].name}</span>`
+        : `<span>오늘 기록된 가사일이 없어요</span>`;
+    }
+
+    function logChore(name) {
+      if (!Array.isArray(state.chores)) state.chores = [];
+      state.chores.unshift({ id: `c_${Date.now()}`, name, actor: state.choreActor, date: getTodayStr() });
+      renderChoreActorUI();
+      saveState();
+      showToast(`${state.choreActor} · ${name} 기록 완료!`);
+    }
+
+    // ==================== 퀘스트 ====================
+    function getQuestAssignees() {
+      const list = ['부부', '남편', '아내'];
+      for (let i = 1; i <= (state.childCount || 0); i++) {
+        list.push(`자녀${i}`);
+      }
+      return list;
+    }
+
+    function renderQuestControls() {
+      const assignees = getQuestAssignees();
+      const filters = ['전체', ...assignees];
+      if (!filters.includes(state.questFilter)) state.questFilter = '전체';
+
+      document.getElementById('questFilterBar').innerHTML = filters.map(f => `
+        <button type="button" onclick="filterQuests('${f}')"
+          class="px-3 py-1 rounded-xl text-[11px] font-bold border transition shrink-0 ${state.questFilter === f ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+          ${f}
+        </button>
+      `).join('');
+
+      document.getElementById('questFilterBar').className = 'flex gap-1.5 overflow-x-auto no-scrollbar pb-1';
+
+      document.getElementById('newQuestAssignee').innerHTML = assignees
+        .map(a => `<option value="${a}">${a}</option>`).join('');
+    }
+
+    function filterQuests(f) {
+      state.questFilter = f;
+      renderQuests();
+      saveState();
+    }
+
+    function renderQuests() {
+      renderQuestControls();
+      const allQuests = state.quests || [];
+      const doneQuests = allQuests.filter(q => q.done);
+      const doneCount = doneQuests.length;
+      const pct = allQuests.length ? Math.round((doneCount / allQuests.length) * 100) : 0;
+      const totalPts = doneQuests.reduce((sum, q) => sum + (parseInt(q.points, 10) || 10), 0);
+
+      const progText = document.getElementById('questProgressText');
+      const progBar = document.getElementById('questProgressBar');
+      const ptsEl = document.getElementById('questTotalPoints');
+      if (progText) progText.textContent = `${doneCount} / ${allQuests.length} 완료 (${pct}%)`;
+      if (progBar) progBar.style.width = `${pct}%`;
+      if (ptsEl) ptsEl.textContent = `${totalPts.toLocaleString('ko-KR')}P`;
+
+      const list = document.getElementById('questList');
+      const filtered = allQuests.filter(q => state.questFilter === '전체' || q.assignee === state.questFilter);
+      if (!filtered.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">표시할 퀘스트가 없어요.</p>`;
+        return;
+      }
+      list.innerHTML = filtered.map(q => {
+        const pts = parseInt(q.points, 10) || 10;
+        return `
+          <div class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border ${q.done ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+            <button type="button" onclick="toggleQuest('${q.id}')" class="flex-1 flex items-center gap-2 text-left text-xs ${q.done ? 'line-through text-emerald-700' : 'text-slate-800 font-medium'}">
+              <span>${q.done ? '✅' : '⬜'}</span>
+              <span class="flex-1">${q.text}</span>
+              <span class="px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold ${q.done ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-700'}">+${pts}P</span>
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white border border-slate-200 text-slate-600">${q.assignee}</span>
+            </button>
+            <button type="button" onclick="deleteQuest('${q.id}')" class="text-[11px] text-rose-500 font-bold px-1.5">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickAddQuest(text, assignee, points) {
+      if (!Array.isArray(state.quests)) state.quests = [];
+      state.quests.unshift({ id: `q_${Date.now()}`, text, assignee, points: Number(points || 10), done: false });
+      renderQuests();
+      saveState();
+      showToast(`퀘스트 추가: ${text} (+${points}P)`);
+    }
+
+    function addSelectedQuickQuest() {
+      const sel = document.getElementById('quickQuestSelect');
+      if (!sel || !sel.value) {
+        showToast('추가할 퀘스트를 선택해 주세요');
+        return;
+      }
+      const [text, assignee, pts] = sel.value.split('|');
+      quickAddQuest(text, assignee || '부부', Number(pts || 10));
+      sel.value = '';
+    }
+
+    function addQuest() {
+      const input = document.getElementById('newQuestInput');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      const assignee = document.getElementById('newQuestAssignee').value || '부부';
+      state.quests.unshift({ id: `q_${Date.now()}`, text, assignee, points: 10, done: false });
+      input.value = '';
+      renderQuests();
+      saveState();
+    }
+
+    function toggleQuest(id) {
+      const q = state.quests.find(item => item.id === id);
+      if (!q) return;
+      q.done = !q.done;
+      renderQuests();
+      saveState();
+      if (q.done) showToast(`+${Number(q.points || 10)}P 획득! 🎉`);
+    }
+
+    function deleteQuest(id) {
+      state.quests = state.quests.filter(item => item.id !== id);
+      renderQuests();
+      saveState();
+    }
+
+    // ==================== Firebase 클라우드 동기화 (선택) ====================
+    function openSyncModal() {
+      document.getElementById('roomCodeInput').value = coupleRoomCode;
+      document.getElementById('firebaseConfigInput').value = localStorage.getItem(FB_CONFIG_KEY) || '';
+      const modal = document.getElementById('syncModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSyncModal() {
+      const modal = document.getElementById('syncModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveRoomCode() {
+      const val = (document.getElementById('roomCodeInput').value || '').trim().toUpperCase();
+      if (!val) return;
+      coupleRoomCode = val;
+      localStorage.setItem(ROOM_KEY, coupleRoomCode);
+      showToast(`공유 코드: ${coupleRoomCode}`);
+      if (db && currentUser) subscribeToRoom(coupleRoomCode);
+    }
+
+    function saveAndConnectFirebaseConfig() {
+      const raw = (document.getElementById('firebaseConfigInput').value || '').trim();
+      if (!raw) {
+        showToast('Firebase 설정 JSON을 입력해 주세요');
+        return;
+      }
+      try {
+        JSON.parse(raw);
+        localStorage.setItem(FB_CONFIG_KEY, raw);
+        closeSyncModal();
+        initCloudSync();
+      } catch (e) {
+        showToast('올바른 JSON 형식이 아니에요');
+      }
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem(FB_CONFIG_KEY);
+      document.getElementById('firebaseConfigInput').value = '';
+      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+      updateSyncUI('idle', '로컬 저장 모드');
+      showToast('클라우드 설정을 초기화했어요');
+    }
+
+    function resolveFirebaseConfig() {
+      const saved = localStorage.getItem(FB_CONFIG_KEY);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) { return null; }
+      }
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try { return JSON.parse(__firebase_config); } catch (e) { return null; }
+      }
+      return null;
+    }
+
+    function updateSyncUI(status, text) {
+      const el = document.getElementById('syncStatusText');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'text-[11px] font-medium truncate ' + (
+        status === 'connected' ? 'text-emerald-600' :
+        status === 'error' ? 'text-amber-600' : 'text-slate-500 muted-text'
+      );
+    }
+
+    async function loadFirebaseSdk() {
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+      ]);
+      return { ...appMod, ...authMod, ...fsMod };
+    }
+
+    async function pushStateToCloud() {
+      if (!db || !currentUser || !firebaseSdk) return;
+      try {
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const ref = firebaseSdk.doc(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode);
+        await firebaseSdk.setDoc(ref, { payload: JSON.stringify(state), updatedAt: Date.now() }, { merge: true });
+      } catch (e) {
+        console.warn('Cloud push failed:', e);
+      }
+    }
+
+    function subscribeToRoom(roomCode) {
+      if (!db || !currentUser || !firebaseSdk) return;
+      if (unsubscribeRoom) unsubscribeRoom();
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+      const ref = firebaseSdk.doc(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', roomCode);
+      unsubscribeRoom = firebaseSdk.onSnapshot(ref, (snap) => {
+        updateSyncUI('connected', `실시간 동기화 중 (${roomCode})`);
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (!data || !data.payload) return;
+        try {
+          isApplyingRemote = true;
+          state = { ...clone(DEFAULT_STATE), ...JSON.parse(data.payload) };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        } catch (e) {
+          console.warn('Remote parse error:', e);
+        } finally {
+          isApplyingRemote = false;
+        }
+      }, (err) => {
+        console.warn('Snapshot error:', err);
+        updateSyncUI('error', '동기화 오류 (로컬 모드)');
+      });
+    }
+
+    async function initCloudSync() {
+      const config = resolveFirebaseConfig();
+      if (!config) {
+        updateSyncUI('idle', '로컬 저장 모드');
+        return;
+      }
+      updateSyncUI('connecting', '실시간 동기화 연결 중...');
+      try {
+        firebaseSdk = await loadFirebaseSdk();
+        const app = firebaseSdk.initializeApp(config);
+        db = firebaseSdk.getFirestore(app);
+        auth = firebaseSdk.getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await firebaseSdk.signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await firebaseSdk.signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+        if (!currentUser) return;
+        subscribeToRoom(coupleRoomCode);
+      } catch (err) {
+        console.warn('Cloud sync init failed:', err);
+        updateSyncUI('error', '연결 실패 (로컬 모드)');
+      }
+    }
+
+    // ==================== 전체 렌더링 & 초기화 ====================
+    function renderAll() {
+      applyOffDutyTheme();
+      renderBattery();
+      renderResetChecklist();
+      updateTimerUI();
+      renderZones();
+      renderWarmthAndComfort();
+      renderReceipt();
+      renderQuests();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
