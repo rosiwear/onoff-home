@@ -1476,21 +1476,32 @@
       const today = getTodayStr();
       const alreadyDone = state.chores.some(c => c.date === today && c.name === name && c.actor === state.choreActor);
       if (alreadyDone) {
-        showToast(`${state.choreActor}님은 오늘 '${name}'를 이미 완료했어요`);
+        showToast(`${state.choreActor}님은 오늘 이미 '${name}'을(를) 기록했어요`);
         return;
       }
       const now = new Date();
       const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       state.chores.unshift({ id: `c_${Date.now()}`, name, actor: state.choreActor, date: today, time });
-      renderChoreActorUI(); saveState(); showToast(`${state.choreActor} · ${name} 기록 완료!`);
+      renderChoreActorUI();
+      saveState();
+      showToast(`${state.choreActor} · ${name} 기록 완료!`);
     }
-    function deleteChore(id) {
+    async function deleteChore(id) {
       state.chores = (state.chores || []).filter(c => c.id !== id);
       renderChoreActorUI();
       saveState();
       showToast('가사 기록을 취소했어요');
+      // Firebase 하위 컬렉션에서도 실제 문서 삭제
+      if (db && currentUser && firebaseSdk && id) {
+        try {
+          const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+          const choreRef = firebaseSdk.doc(db, 'artifacts', appId, 'public', 'data', 'onoff_rooms', coupleRoomCode, 'chores', id);
+          await firebaseSdk.deleteDoc(choreRef);
+        } catch (e) {
+          console.warn('Cloud chore delete failed:', e);
+        }
+      }
     }
-    function logChore(name) { if (!Array.isArray(state.chores)) state.chores = []; state.chores.unshift({ id: `c_${Date.now()}`, name, actor: state.choreActor, date: getTodayStr() }); renderChoreActorUI(); saveState(); showToast(`${state.choreActor} · ${name} 기록 완료!`); }
 
     // ==================== 퀘스트 ====================
     function getQuestAssignees() { const list = ['부부', '남편', '아내']; for (let i = 1; i <= (state.childCount || 0); i++) list.push(`자녀${i}`); return list; }
@@ -1574,12 +1585,6 @@
       localStorage.removeItem(FB_CONFIG_KEY);
       if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
       db = null; auth = null; currentUser = null; updateSyncUI('connecting', '기본 설정으로 재연결 중...'); showToast('기본 설정으로 재연결합니다'); initCloudSync();
-    }
-    function clearFirebaseConfig() {
-      localStorage.removeItem(FB_CONFIG_KEY);
-      document.getElementById('firebaseConfigInput').value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
-      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
-      db = null; auth = null; currentUser = null; updateSyncUI('connecting', '기본 설정으로 재연결 중...'); showToast('기본 Firebase 설정으로 되돌렸어요'); initCloudSync();
     }
     function resolveFirebaseConfig() {
       const saved = localStorage.getItem(FB_CONFIG_KEY);
