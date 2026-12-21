@@ -356,16 +356,17 @@
             </div>
           </div>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="logChore('설거지')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">🍽️ 설거지</button>
-            <button type="button" onclick="logChore('빨래')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">🧺 빨래</button>
-            <button type="button" onclick="logChore('청소기')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">🧹 청소기</button>
-            <button type="button" onclick="logChore('분리수거')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">♻️ 분리수거</button>
-            <button type="button" onclick="logChore('요리')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">🍳 요리</button>
-            <button type="button" onclick="logChore('등하원·픽업')" class="py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200">🚗 픽업</button>
+            <button type="button" data-chore="설거지" onclick="logChore('설거지')" class="chore-btn py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 transition">🍽️ 설거지</button>
+            <button type="button" data-chore="빨래" onclick="logChore('빨래')" class="chore-btn py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 transition">🧺 빨래</button>
+            <button type="button" data-chore="청소기" onclick="logChore('청소기')" class="chore-btn py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 transition">🧹 청소기</button>
+            <button type="button" data-chore="분리수거" onclick="logChore('분리수거')" class="chore-btn py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 transition">♻️ 분리수거</button>
+            <button type="button" data-chore="요리" onclick="logChore('요리')" class="chore-btn py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 transition">🍳 요리</button>
+            <button type="button" data-chore="등하원·픽업" onclick="logChore('등하원·픽업')" class="chore-btn py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 transition">🚗 픽업</button>
           </div>
           <div id="choreSummaryBox" class="pt-2 border-t border-slate-100 text-[11px] text-slate-600 muted-text flex items-center justify-between">
             <span>기록 없음</span>
           </div>
+          <div id="choreHistoryList" class="space-y-1.5 pt-1 max-h-40 overflow-y-auto pr-0.5"></div>
         </div>
       </section>
 
@@ -400,9 +401,16 @@
               <option value="아이 준비물·일정 체크|아내|15">아이 준비물·일정 체크 (아내 · 15P)</option>
               <option value="분리수거·음식물 쓰레기 비우기|부부|15">분리수거·음식물 쓰레기 비우기 (부부 · 15P)</option>
               <option value="욕실 물기·배수구 정리|부부|15">욕실 물기·배수구 정리 (부부 · 15P)</option>
+              <option value="세탁기·건조기 필터 청소|부부|15">세탁기·건조기 필터 청소 (부부 · 15P)</option>
+              <option value="현관 신발 정리 및 바닥 닦기|부부|10">현관 신발 정리 및 바닥 닦기 (부부 · 10P)</option>
+              <option value="정수기·가습기 물 채우기|부부|10">정수기·가습기 물 채우기 (부부 · 10P)</option>
+              <option value="주간 식단·장보기 계획 세우기|아내|15">주간 식단·장보기 계획 세우기 (아내 · 15P)</option>
               <option value="방 정리 및 책상 닦기|자녀1|15">방 정리 및 책상 닦기 (자녀1 · 15P)</option>
               <option value="숙제·학원 준비물 챙기기|자녀1|10">숙제·학원 준비물 챙기기 (자녀1 · 10P)</option>
+              <option value="빨래통에 자기 옷 챙겨 넣기|자녀1|10">빨래통에 자기 옷 챙겨 넣기 (자녀1 · 10P)</option>
               <option value="장난감·학용품 제자리 정리|자녀2|10">장난감·학용품 제자리 정리 (자녀2 · 10P)</option>
+              <option value="먹은 그릇 싱크대에 갖다 놓기|자녀2|10">먹은 그릇 싱크대에 갖다 놓기 (자녀2 · 10P)</option>
+              <option value="잠들기 전 양치·내일 옷 챙기기|자녀2|10">잠들기 전 양치·내일 옷 챙기기 (자녀2 · 10P)</option>
             </select>
             <button type="button" onclick="addSelectedQuickQuest()"
               class="px-3.5 py-2 rounded-2xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 shrink-0">추가</button>
@@ -558,16 +566,9 @@
         </div>
       </div>
 
-      <div class="space-y-1">
-        <label class="text-[11px] font-bold text-slate-600">내 Firebase 설정 (JSON, 선택)</label>
-        <textarea id="firebaseConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
-          class="w-full px-3 py-2 rounded-xl text-[11px] font-mono bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-        <p class="text-[10px] text-slate-400">비워 두면 이 기기(localStorage)에만 안전하게 저장됩니다.</p>
-      </div>
-
-      <div class="flex gap-2 pt-1">
-        <button type="button" onclick="saveAndConnectFirebaseConfig()" class="flex-1 py-2.5 rounded-2xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700">저장 & 연결</button>
-        <button type="button" onclick="clearFirebaseConfig()" class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">초기화</button>
+      <!-- 보안상 가족 공유 코드만 노출 (Firebase 설정은 기본값으로 자동 연결) -->
+      <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500">
+        🔒 서버 연결 설정은 보안을 위해 앱에 내장되어 자동으로 안전하게 연결됩니다.
       </div>
 
       <!-- 연결된 가족 목록 & 내 이름 변경 -->
@@ -1414,15 +1415,80 @@
     }
 
     // ==================== 가사 기록 ====================
+    const CHORE_LABELS = {
+      '설거지': '🍽️ 설거지',
+      '빨래': '🧺 빨래',
+      '청소기': '🧹 청소기',
+      '분리수거': '♻️ 분리수거',
+      '요리': '🍳 요리',
+      '등하원·픽업': '🚗 픽업'
+    };
+
     function setChoreActor(actor) { state.choreActor = actor; renderChoreActorUI(); saveState(); }
     function renderChoreActorUI() {
       document.getElementById('choreActorHusbandBtn').className = state.choreActor === '남편' ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500';
       document.getElementById('choreActorWifeBtn').className = state.choreActor === '아내' ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500';
-      const todayChores = (state.chores || []).filter(c => c.date === getTodayStr());
+      const today = getTodayStr();
+      const todayChores = (state.chores || []).filter(c => c.date === today);
+
+      // 현재 선택된 담당자가 오늘 이미 완료한 가사 버튼 비활성화 처리
+      document.querySelectorAll('.chore-btn').forEach(btn => {
+        const name = btn.dataset.chore;
+        const alreadyDone = todayChores.some(c => c.name === name && c.actor === state.choreActor);
+        btn.disabled = alreadyDone;
+        if (alreadyDone) {
+          btn.textContent = `✅ ${name}`;
+          btn.className = 'chore-btn py-2.5 rounded-2xl text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-700 opacity-80 cursor-not-allowed transition';
+        } else {
+          btn.textContent = CHORE_LABELS[name] || name;
+          btn.className = 'chore-btn py-2.5 rounded-2xl text-xs font-bold bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 transition';
+        }
+      });
+
       document.getElementById('choreTotalBadge').textContent = `${todayChores.length}건`;
       document.getElementById('choreSummaryBox').innerHTML = todayChores.length
-        ? `<span>남편 ${todayChores.filter(c => c.actor === '남편').length}건 · 아내 ${todayChores.filter(c => c.actor === '아내').length}건</span><span class="font-bold text-slate-700">최근: ${todayChores[0].actor} ${todayChores[0].name}</span>`
+        ? `<span>남편 ${todayChores.filter(c => c.actor === '남편').length}건 · 아내 ${todayChores.filter(c => c.actor === '아내').length}건</span><span class="font-bold text-slate-700">총 ${todayChores.length}건 완료</span>`
         : `<span>오늘 기록된 가사일이 없어요</span>`;
+
+      // 오늘 실행 내역 리스트 렌더링
+      const historyEl = document.getElementById('choreHistoryList');
+      if (historyEl) {
+        if (!todayChores.length) {
+          historyEl.innerHTML = '';
+        } else {
+          historyEl.innerHTML = todayChores.map(c => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px]">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-lg font-extrabold shrink-0 ${c.actor === '남편' ? 'bg-blue-50 text-blue-700 border border-blue-100' : 'bg-rose-50 text-rose-700 border border-rose-100'}">${c.actor}</span>
+                <span class="font-bold text-slate-800 truncate">${CHORE_LABELS[c.name] || c.name}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-slate-400 font-medium">${c.time || ''}</span>
+                <button type="button" onclick="deleteChore('${c.id}')" class="text-rose-500 font-bold px-1 hover:bg-rose-50 rounded">취소</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+    function logChore(name) {
+      if (!Array.isArray(state.chores)) state.chores = [];
+      const today = getTodayStr();
+      const alreadyDone = state.chores.some(c => c.date === today && c.name === name && c.actor === state.choreActor);
+      if (alreadyDone) {
+        showToast(`${state.choreActor}님은 오늘 '${name}'를 이미 완료했어요`);
+        return;
+      }
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.chores.unshift({ id: `c_${Date.now()}`, name, actor: state.choreActor, date: today, time });
+      renderChoreActorUI(); saveState(); showToast(`${state.choreActor} · ${name} 기록 완료!`);
+    }
+    function deleteChore(id) {
+      state.chores = (state.chores || []).filter(c => c.id !== id);
+      renderChoreActorUI();
+      saveState();
+      showToast('가사 기록을 취소했어요');
     }
     function logChore(name) { if (!Array.isArray(state.chores)) state.chores = []; state.chores.unshift({ id: `c_${Date.now()}`, name, actor: state.choreActor, date: getTodayStr() }); renderChoreActorUI(); saveState(); showToast(`${state.choreActor} · ${name} 기록 완료!`); }
 
@@ -1482,7 +1548,6 @@
     // ==================== Firebase 클라우드 동기화 ====================
     function openSyncModal() {
       document.getElementById('roomCodeInput').value = coupleRoomCode;
-      document.getElementById('firebaseConfigInput').value = localStorage.getItem(FB_CONFIG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
       renderConnectedMembersUI();
       const modal = document.getElementById('syncModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
     }
@@ -1501,9 +1566,14 @@
     function copyRoomCode() { const val = (document.getElementById('roomCodeInput').value || coupleRoomCode || '').trim().toUpperCase(); copyTextFallback(val, `공유 코드(${val})를 복사했어요`); }
     function copyInviteLink() { const val = (document.getElementById('roomCodeInput').value || coupleRoomCode || '').trim().toUpperCase(); const url = new URL(window.location.href); url.searchParams.set('room', val); copyTextFallback(url.toString(), '가족 초대 링크를 복사했어요'); }
     function saveAndConnectFirebaseConfig() {
-      const raw = (document.getElementById('firebaseConfigInput').value || '').trim();
-      if (!raw) { showToast('Firebase 설정 JSON을 입력해 주세요'); return; }
-      try { JSON.parse(raw); localStorage.setItem(FB_CONFIG_KEY, raw); closeSyncModal(); initCloudSync(); } catch (e) { showToast('올바른 JSON 형식이 아니에요'); }
+      // 보안상 UI에서 제거됨 (기본 설정 자동 사용)
+      closeSyncModal();
+      initCloudSync();
+    }
+    function clearFirebaseConfig() {
+      localStorage.removeItem(FB_CONFIG_KEY);
+      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+      db = null; auth = null; currentUser = null; updateSyncUI('connecting', '기본 설정으로 재연결 중...'); showToast('기본 설정으로 재연결합니다'); initCloudSync();
     }
     function clearFirebaseConfig() {
       localStorage.removeItem(FB_CONFIG_KEY);
